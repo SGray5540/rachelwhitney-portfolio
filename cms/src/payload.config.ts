@@ -13,6 +13,7 @@ import { HomePage } from './globals/HomePage'
 import { ResumePage } from './globals/ResumePage'
 import { SiteSettings } from './globals/SiteSettings'
 import { databaseUrl, requireSecret } from './lib/env'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -37,6 +38,11 @@ export default buildConfig({
   secret: isBuildPhase ? 'build-phase-placeholder' : requireSecret('PAYLOAD_SECRET'),
   db: postgresAdapter({
     pool: { connectionString: isBuildPhase ? '' : databaseUrl() },
+    // Development: tables follow the content model automatically ("push").
+    // Production: never altered silently. The CMS applies any new migrations
+    // from src/migrations/ on startup. After changing fields, create one with:
+    //   npm run payload migrate:create <short-description>
+    prodMigrations: migrations,
   }),
   sharp,
   // Smaller attack surface: the site builder only needs the REST API.

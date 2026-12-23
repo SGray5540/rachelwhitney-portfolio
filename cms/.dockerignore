@@ -7,6 +7,8 @@ media
 !.env.example
 *.pem
 tests
+# One-off tools run from a dev machine; the import script also reads ../site, which isn't in this build context.
+scripts
 coverage
 npm-debug.log*
 .DS_Store
