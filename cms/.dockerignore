@@ -1,0 +1,17 @@
+# Keep the build context small, and keep anything secret or local out of the image.
+node_modules
+.next
+media
+.env
+.env.*
+!.env.example
+*.pem
+tests
+# One-off tools run from a dev machine; the import script also reads ../site, which isn't in this build context.
+scripts
+coverage
+npm-debug.log*
+.DS_Store
+Dockerfile
+.dockerignore
+README.md
