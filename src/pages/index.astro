@@ -1,0 +1,430 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import { site } from '../data/site';
+
+const work = (await getCollection('work', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const projects = work.filter((w) => w.data.category === 'project');
+const making = work.filter((w) => w.data.category === 'making');
+
+const pad = (n: number) => String(n).padStart(2, '0');
+/** "Winter 2025 – Spring 2025" → "2025"; no term → "" */
+const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
+---
+
+<Base>
+  <!-- ——— Landing: name + index on the left, featured image on the right ——— -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <p class="eyebrow">
+        <span>Portfolio</span>
+        <span>{new Date().getFullYear()}</span>
+      </p>
+
+      <div class="intro">
+        <h1 id="hero-title" class="name">Rachel<br />Whitney</h1>
+        <p class="tagline">{site.tagline}</p>
+        <p class="highlight">
+          <span class="dot" aria-hidden="true"></span>
+          {site.highlight}
+        </p>
+      </div>
+
+      <nav class="index" aria-label="Selected work">
+        <p class="index-label">Selected work</p>
+        <ol>
+          {
+            work.map((entry, i) => (
+              <li>
+                <a href={`/work/${entry.id}/`} data-hero={i}>
+                  <span class="num">{pad(i + 1)}</span>
+                  <span class="t">{entry.data.title}</span>
+                  <span class="y">{year(entry.data.term) || entry.data.category}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <a class="scroll" href="#work">
+        <span class="arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"></path>
+          </svg>
+        </span>
+        Scroll to view work
+      </a>
+    </div>
+
+    <!-- Hovering a row in the index swaps the featured image. -->
+    <div class="hero-media">
+      {
+        work.map((entry, i) => (
+          <figure class:list={['slide', { active: i === 0 }]} data-slide={i} aria-hidden={i === 0 ? undefined : 'true'}>
+            <Image
+              src={entry.data.strip}
+              alt={i === 0 ? entry.data.stripAlt : ''}
+              widths={[700, 1000, 1300]}
+              sizes="(min-width: 60rem) 55vw, 100vw"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : undefined}
+              style={`object-position: ${entry.data.cardFocus}`}
+            />
+            <figcaption>
+              <span class="num">{pad(i + 1)}</span> {entry.data.title}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ——— Projects ——— -->
+  <section id="work" class="section" aria-labelledby="projects-title">
+    <header class="section-head">
+      <h2 id="projects-title" class="display">Projects</h2>
+      <p class="count">({pad(projects.length)})</p>
+      <p class="small-caps sub">Academic studios &amp; competitions</p>
+    </header>
+    <div class="grid">
+      {projects.map((entry) => <WorkCard entry={entry} number={work.indexOf(entry) + 1} />)}
+    </div>
+  </section>
+
+  {
+    making.length > 0 && (
+      <section class="section" aria-labelledby="making-title">
+        <header class="section-head">
+          <h2 id="making-title" class="display">Making</h2>
+          <p class="count">({pad(making.length)})</p>
+          <p class="small-caps sub">Full-scale builds &amp; fabrication</p>
+        </header>
+        <div class="grid">
+          {making.map((entry) => (
+            <WorkCard entry={entry} number={work.indexOf(entry) + 1} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<script>
+  // Hover or keyboard-focus a project in the index to preview its image.
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-hero]');
+  const slides = document.querySelectorAll<HTMLElement>('[data-slide]');
+  const show = (i: string) =>
+    slides.forEach((s) => s.classList.toggle('active', s.dataset.slide === i));
+  links.forEach((a) => {
+    a.addEventListener('mouseenter', () => show(a.dataset.hero!));
+    a.addEventListener('focus', () => show(a.dataset.hero!));
+  });
+</script>
+
+<style>
+  /* ——— Hero ——— */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    /* Fill the screen, but grow rather than clip on short screens. */
+    min-height: calc(100svh - var(--header-h));
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem) var(--gutter) clamp(1.5rem, 3vw, 2.25rem);
+    min-width: 0;
+  }
+
+  .eyebrow {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .name {
+    color: var(--ink);
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.86;
+    font-size: clamp(3.25rem, min(7vw, 11svh), 7.5rem);
+    margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .tagline {
+    max-width: 30rem;
+    font-size: clamp(1.02rem, 1.3vw, 1.2rem);
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin-bottom: 1rem;
+  }
+
+  .highlight {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--accent);
+    flex: none;
+  }
+
+  /* Numbered project index */
+  .index-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .index ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .index a {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    grid-template-areas: 'num t y';
+    column-gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none;
+    color: var(--ink);
+    transition: padding 250ms ease, color 250ms ease;
+  }
+
+  .index a:hover,
+  .index a:focus-visible {
+    padding-left: 0.5rem;
+  }
+
+  .index .num {
+    grid-area: num;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .index .t {
+    grid-area: t;
+    font-style: italic;
+    text-transform: uppercase;
+    font-weight: 520;
+    letter-spacing: -0.01em;
+    font-size: 1.02rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .index .y {
+    grid-area: y;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  /* Bouncing scroll cue */
+  .scroll {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    align-self: flex-start;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    animation: bounce 2s ease-in-out infinite;
+    transition: background 200ms ease, color 200ms ease;
+  }
+
+  .scroll:hover .arrow,
+  .scroll:focus-visible .arrow {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  @keyframes bounce {
+    0%, 20%, 55%, 100% { transform: translateY(0); }
+    35% { transform: translateY(7px); }
+    45% { transform: translateY(2px); }
+  }
+
+  /* Featured image */
+  .hero-media {
+    position: relative;
+    overflow: hidden;
+    background: var(--wash);
+    border-left: 1px solid var(--ink);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+
+  .slide.active {
+    opacity: 1;
+  }
+
+  .slide :global(img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+
+  .slide figcaption {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    padding: 0.4rem 0.7rem;
+    background: var(--paper);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .slide figcaption .num {
+    color: var(--muted);
+    margin-right: 0.35rem;
+  }
+
+  /* ——— Sections ——— */
+  .section {
+    padding: clamp(4rem, 9vw, 7rem) var(--gutter) 0;
+  }
+
+  .section-head {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: baseline;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 1rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .count {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sub {
+    justify-self: end;
+    margin: 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: clamp(2.5rem, 4vw, 3.5rem) clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  /* ——— Short laptop screens: tighten so the scroll cue stays in view ——— */
+  @media (min-width: 60.01rem) and (max-height: 820px) {
+    .eyebrow {
+      display: none;
+    }
+    .name {
+      margin-bottom: 1rem;
+    }
+    .tagline {
+      font-size: 1rem;
+      margin-bottom: 0.6rem;
+    }
+    .index a {
+      padding: 0.32rem 0;
+    }
+    .index .t {
+      font-size: 0.95rem;
+    }
+    .arrow {
+      width: 2.1rem;
+      height: 2.1rem;
+    }
+  }
+
+  /* ——— Tablet / phone ——— */
+  @media (max-width: 60rem) {
+    .hero {
+      grid-template-columns: 1fr;
+      height: auto;
+      min-height: 0;
+    }
+
+    .hero-media {
+      order: -1;
+      height: 52svh;
+      border-left: 0;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    /* The cards below cover this on small screens. */
+    .index {
+      display: none;
+    }
+
+    .hero-text {
+      gap: 2.25rem;
+    }
+
+    .section-head {
+      grid-template-columns: auto 1fr;
+    }
+
+    .sub {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
+</style>

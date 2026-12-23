@@ -1,0 +1,181 @@
+/*
+ * Design system, taken from Rachel's printed portfolio:
+ * quiet grays, one clean sans-serif, italic uppercase titles set to the right,
+ * and a tall image strip beside a narrow text column.
+ */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/inter/wght-italic.css';
+
+:root {
+  --ink: #141414;          /* headings, rules, primary text */
+  --ink-soft: #4a4a4a;     /* body copy */
+  --muted: #8c8c8c;        /* captions, labels, numbers */
+  --rule: #e2e2e2;         /* light hairlines */
+  --paper: #ffffff;
+  --cover: #a9a9a9;        /* the gray of her portfolio cover */
+  --wash: #f3f2ef;         /* very light warm gray behind images */
+  --accent: #c46a3a;       /* terracotta, from her adobe/clay-tile work; use sparingly */
+
+  --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --measure: 34rem;        /* comfortable reading width */
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --header-h: 4rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-weight: 350;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--ink-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+strong,
+b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3 {
+  color: var(--ink);
+  line-height: 1.05;
+  margin: 0;
+}
+
+p {
+  margin: 0 0 1.1em;
+}
+
+/* ——— Signature type styles ——— */
+
+/* Big italic uppercase title, e.g. CHANNEL FIELD STATION */
+.display {
+  font-style: italic;
+  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  color: var(--ink);
+  font-size: clamp(2.6rem, 6vw, 4.75rem);
+}
+
+/* Bold uppercase subtitle, e.g. RESEARCH FACILITY */
+.kicker {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  color: var(--ink-soft);
+}
+
+/* Small uppercase label, e.g. DESIGNERS / SOFTWARE */
+.label {
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.small-caps {
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  font-weight: 550;
+  color: var(--ink-soft);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.5rem 0.75rem;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ——— Prose (markdown body) ——— */
+
+.prose {
+  max-width: var(--measure);
+}
+
+.prose h3 {
+  text-transform: uppercase;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 2.25em 0 0.6em;
+}
+
+.prose ul {
+  padding-left: 1.1em;
+  margin: 0 0 1.1em;
+}
+
+.prose li {
+  margin-bottom: 0.5em;
+}

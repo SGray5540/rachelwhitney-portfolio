@@ -1,0 +1,379 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const work = (await getCollection('work', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return work.map((entry, i) => ({
+    params: { id: entry.id },
+    props: { entry, next: work[(i + 1) % work.length] },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+  next: CollectionEntry<'work'>;
+}
+
+const { entry, next } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+
+const credits = [
+  { label: d.designers.length > 1 ? 'Designers' : 'Designer', items: d.designers },
+  { label: 'Software', items: d.software },
+  { label: 'Analog', items: d.analog },
+].filter((c) => c.items.length > 0);
+---
+
+<Base title={d.title} description={d.summary} image={d.strip.src}>
+  <article>
+    <div class="split">
+      <figure class="strip">
+        <Image
+          src={d.strip}
+          alt={d.stripAlt}
+          widths={[600, 900, 1100]}
+          sizes="(min-width: 56rem) 42vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+
+      <div class="text">
+        <header class="head">
+          <h1 class="display">{d.title}</h1>
+          <p class="kicker">{d.subtitle}</p>
+          {d.program.length > 0 && (
+            <ul class="program">
+              {d.program.map((p) => (
+                <li>{p}</li>
+              ))}
+            </ul>
+          )}
+        </header>
+
+        {d.feature && (
+          <figure class="feature">
+            <Image src={d.feature} alt={d.featureAlt ?? ''} widths={[500, 800, 1100]} sizes="(min-width: 56rem) 40vw, 90vw" />
+          </figure>
+        )}
+
+        {d.award && <p class="award"><span class="label">Award</span>{d.award}</p>}
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {d.materials.length > 0 && (
+          <dl class="materials">
+            {d.materials.map((m) => (
+              <div>
+                <dt>{m.name}</dt>
+                <dd>{m.note}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {d.team.length > 0 && (
+          <section class="team" aria-label="Team">
+            <p class="label">Team</p>
+            <ul>
+              {d.team.map((t) => (
+                <li>
+                  {t.name} <span>{t.role}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {(d.term || d.studio) && (
+          <p class="term small-caps">
+            {d.term}
+            {d.term && d.studio && <br />}
+            {d.studio}
+          </p>
+        )}
+
+        {credits.length > 0 && (
+          <dl class="credits">
+            {credits.map((c) => (
+              <div>
+                <dt class="label">{c.label}</dt>
+                {c.items.map((item) => (
+                  <dd>{item}</dd>
+                ))}
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </div>
+
+    {d.gallery.length > 0 && (
+      <section class="gallery" aria-label="Drawings and images">
+        {d.gallery.map((g) => (
+          <figure class={g.span}>
+            <a href={g.image.src} aria-label={`Open full-size image: ${g.alt}`}>
+              <Image
+                src={g.image}
+                alt={g.alt}
+                widths={g.span === 'half' ? [500, 800, 1100] : [800, 1400, 2000]}
+                sizes={g.span === 'half' ? '(min-width: 48rem) 45vw, 94vw' : '(min-width: 80rem) 72rem, 94vw'}
+              />
+            </a>
+            {g.caption && <figcaption>{g.caption}</figcaption>}
+          </figure>
+        ))}
+      </section>
+    )}
+
+    <nav class="next" aria-label="Next project">
+      <span class="small-caps">Next</span>
+      <a href={`/work/${next.id}/`} class="display">{next.data.title}</a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  /* The PDF's signature layout: tall image strip left, text column right. */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    padding-right: var(--gutter);
+  }
+
+  .strip {
+    margin: 0;
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100svh - var(--header-h));
+    background: var(--wash);
+    border-right: 1px solid var(--ink);
+  }
+
+  .strip :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .text {
+    padding: clamp(2.5rem, 6vw, 5rem) 0 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .head {
+    text-align: right;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .head .display {
+    margin-bottom: 0.4rem;
+  }
+
+  .program {
+    list-style: none;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    font-weight: 650;
+    color: var(--ink-soft);
+    line-height: 1.35;
+  }
+
+  .feature {
+    margin: 0 0 clamp(2rem, 4vw, 3rem);
+    width: min(100%, 30rem);
+  }
+
+  .feature :global(img) {
+    margin-left: auto;
+    max-height: 65svh;
+    width: auto;
+  }
+
+  .award {
+    max-width: var(--measure);
+    width: 100%;
+    margin-bottom: 1.5rem;
+    padding: 0.9rem 1rem;
+    background: var(--wash);
+    font-weight: 500;
+  }
+
+  .award .label {
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .prose,
+  .materials,
+  .team {
+    width: 100%;
+    max-width: var(--measure);
+  }
+
+  .materials {
+    margin: 0;
+  }
+
+  .materials div {
+    margin-bottom: 0.7rem;
+  }
+
+  .materials dt {
+    font-weight: 550;
+    color: var(--ink-soft);
+    font-size: 1.1rem;
+  }
+
+  .materials dd {
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .team {
+    margin-top: 1.5rem;
+  }
+
+  .team ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    columns: 2 14rem;
+  }
+
+  .team li {
+    break-inside: avoid;
+    margin-bottom: 0.35rem;
+  }
+
+  .team span {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .term {
+    text-align: right;
+    margin: 2.5rem 0 0;
+    line-height: 1.5;
+  }
+
+  .credits {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 1.5rem 2.5rem;
+    margin: 2.5rem 0 0;
+    text-align: right;
+    text-transform: uppercase;
+  }
+
+  .credits dt {
+    font-size: 1.05rem;
+    letter-spacing: 0;
+    margin-bottom: 0.2rem;
+  }
+
+  .credits dd {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    line-height: 1.35;
+  }
+
+  .gallery {
+    max-width: 80rem;
+    margin: clamp(3rem, 7vw, 6rem) auto 0;
+    padding: 0 var(--gutter);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 5vw, 4rem) clamp(1rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+
+  .gallery figure {
+    margin: 0;
+  }
+
+  .gallery .full {
+    grid-column: 1 / -1;
+  }
+
+  .gallery .full :global(img) {
+    width: 100%;
+    max-width: none;
+  }
+
+  /* Tall images sit on a light panel and are capped to the screen height. */
+  .gallery .half a {
+    display: grid;
+    place-items: center;
+    background: var(--wash);
+    padding: clamp(1rem, 3vw, 2rem);
+  }
+
+  .gallery .half :global(img) {
+    width: auto;
+    max-height: 80svh;
+  }
+
+  @media (max-width: 48rem) {
+    .gallery {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .next {
+    max-width: 80rem;
+    margin: clamp(4rem, 8vw, 7rem) auto 0;
+    padding: 2rem var(--gutter) 0;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+
+  .next a {
+    text-decoration: none;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  @media (max-width: 56rem) {
+    .split {
+      grid-template-columns: 1fr;
+      padding: 0;
+      gap: 0;
+    }
+
+    .strip {
+      position: relative;
+      top: 0;
+      height: 62svh;
+      border-right: 0;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .text {
+      padding-left: var(--gutter);
+      padding-right: var(--gutter);
+    }
+  }
+</style>

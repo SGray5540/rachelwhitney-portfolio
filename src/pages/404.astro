@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found">
+  <div class="nf">
+    <h1 class="display">Not found</h1>
+    <p>That page doesn’t exist. <a href="/">Back to the portfolio</a>.</p>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    min-height: 50svh;
+    padding: clamp(3rem, 10vw, 8rem) var(--gutter);
+    text-align: right;
+  }
+  .display {
+    margin-bottom: 1rem;
+  }
+</style>

@@ -1,0 +1,127 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+  /** Position in the overall index (01, 02, …). */
+  number: number;
+  /** Load eagerly for cards visible on first paint. */
+  eager?: boolean;
+}
+
+const { entry, number, eager = false } = Astro.props;
+const { title, subtitle, term, strip, stripAlt, cardFocus } = entry.data;
+const num = String(number).padStart(2, '0');
+---
+
+<a class="card" href={`/work/${entry.id}/`}>
+  <div class="frame" style={`--focus: ${cardFocus}`}>
+    <Image
+      src={strip}
+      alt={stripAlt}
+      widths={[400, 700, 1000]}
+      sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 92vw"
+      loading={eager ? 'eager' : 'lazy'}
+    />
+    <span class="view" aria-hidden="true">View project →</span>
+  </div>
+  <div class="meta">
+    <span class="num">{num}</span>
+    <div>
+      <h3 class="title">{title}</h3>
+      <p class="subtitle">{subtitle}</p>
+      {term && <p class="term">{term}</p>}
+    </div>
+  </div>
+</a>
+
+<style>
+  .card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .frame {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--wash);
+  }
+
+  .frame :global(img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: var(--focus, center 35%);
+    transition: transform 700ms cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+
+  .view {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.8rem 1rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    transform: translateY(100%);
+    transition: transform 350ms ease;
+  }
+
+  .card:hover .frame :global(img),
+  .card:focus-visible .frame :global(img) {
+    transform: scale(1.035);
+  }
+
+  .card:hover .view,
+  .card:focus-visible .view {
+    transform: translateY(0);
+  }
+
+  .meta {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding-top: 0.9rem;
+    margin-top: 0.9rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .num {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .title {
+    font-style: italic;
+    text-transform: uppercase;
+    font-weight: 520;
+    font-size: clamp(1.25rem, 1.9vw, 1.55rem);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .subtitle {
+    margin: 0.35rem 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .term {
+    margin: 0.5rem 0 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+  }
+</style>

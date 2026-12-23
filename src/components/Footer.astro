@@ -1,0 +1,116 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" id="contact">
+  <div class="inner">
+    <div>
+      <p class="kicker-sm">Get in touch</p>
+      <a class="email" href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+    <ul class="links">
+      <li><a href="/resume/">Résumé</a></li>
+      <li><a href="/about/">About</a></li>
+      {site.linkedin && (
+        <li>
+          <a href={site.linkedin} rel="noopener">LinkedIn ↗</a>
+        </li>
+      )}
+    </ul>
+  </div>
+  <div class="base">
+    <p class="name">Rachel Whitney</p>
+    <p class="fine">{site.location} · © {year}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: #d9d9d9;
+    padding: clamp(3.5rem, 8vw, 6rem) var(--gutter) 2rem;
+    margin-top: clamp(5rem, 10vw, 8rem);
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+    border-bottom: 1px solid #3a3a3a;
+  }
+
+  .kicker-sm {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #8f8f8f;
+    margin-bottom: 0.75rem;
+  }
+
+  .email {
+    color: #fff;
+    text-decoration: none;
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    font-weight: 450;
+    letter-spacing: -0.03em;
+    border-bottom: 1px solid #555;
+    transition: border-color 200ms ease;
+    overflow-wrap: anywhere;
+  }
+
+  .email:hover {
+    color: #fff;
+    border-color: #fff;
+  }
+
+  .links {
+    list-style: none;
+    display: flex;
+    gap: 1.75rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .links a {
+    color: #d9d9d9;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .links a:hover {
+    color: #fff;
+  }
+
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-top: 1.5rem;
+  }
+
+  .name {
+    margin: 0;
+    color: #fff;
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    font-size: clamp(2.5rem, 9vw, 7rem);
+  }
+
+  .fine {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #8f8f8f;
+  }
+</style>
