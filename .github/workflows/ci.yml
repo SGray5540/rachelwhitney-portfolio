@@ -1,0 +1,108 @@
+# Checks that run on every pull request and every push to main.
+# A red ✗ on the pull request means "don't merge yet".
+#
+# Security notes for a public repo:
+# - `permissions: contents: read` = the workflow's token can read the code and nothing else.
+# - Workflows triggered by pull requests from forks get no secrets (GitHub's default).
+#   Never switch this to `pull_request_target`, and never use a self-hosted runner here.
+# - This workflow needs no secrets at all. The values below are throwaway test settings
+#   for a database that exists only for the length of the run.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guardrails:
+    name: Secrets and image metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, so gitleaks scans every commit, not just the latest
+      - name: Scan for committed secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check images for GPS location data
+        run: node scripts/check-image-metadata.mjs
+
+  site:
+    name: Site builds
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  cms:
+    name: CMS lint, types, tests and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cms
+    # A real Postgres for the integration tests, discarded when the job ends.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: payload
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: payload
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U payload -d payload"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://payload:ci-only-password@localhost:5432/payload
+      PAYLOAD_SECRET: ci-only-not-a-real-secret
+      MEDIA_DIR: ${{ runner.temp }}/media
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cms/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run test:int
+      - name: Import script runs against a fresh database
+        run: npm run import:site
+      - name: Production build (with no secrets, as in Docker)
+        run: env -u PAYLOAD_SECRET -u DATABASE_URL npm run build
+
+  cms-image:
+    name: CMS Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build (not pushed yet; publishing to GHCR comes with deployment)
+        uses: docker/build-push-action@v6
+        with:
+          context: cms
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
