@@ -1,0 +1,629 @@
+---
+/**
+ * The Art page, at /art/.
+ *
+ * It's written as a [...index] route so it can be switched off: getStaticPaths returns no
+ * pages while `art.visible` is false, so nothing is built for the live site. While developing
+ * locally (npm run dev) it's always built, so the page can be previewed.
+ */
+import { Image, getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { art, showArt } from '../../data/site';
+
+export function getStaticPaths() {
+  return showArt ? [{ params: { index: undefined } }] : [];
+}
+
+const pieces = (await getCollection('art', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+
+// Each piece, with a large version for the full-screen viewer.
+const works = await Promise.all(
+  pieces.map(async (p, i) => {
+    const full = await getImage({ src: p.data.image, width: 2000 });
+    const details = [p.data.medium, p.data.year, p.data.place].filter(Boolean).join(' · ');
+    return { ...p.data, id: p.id, index: i, full: full.src, details };
+  }),
+);
+
+const categories = art.categories.map((c) => ({ ...c, works: works.filter((w) => w.category === c.slug) }));
+// On the live site, only categories with work appear. In the local preview, empty ones show as placeholders.
+const preview = !art.visible;
+const rows = preview ? categories : categories.filter((c) => c.works.length > 0);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base title="Art" description="Watercolors, sketches and travel sketchbooks by Rachel Whitney.">
+  {
+    preview && (
+      <p class="preview-note">
+        Preview: this page is hidden on the live site. Set <code>art.visible</code> to <code>true</code> in
+        src/data/site.ts to publish it.
+      </p>
+    )
+  }
+
+  <header class="intro">
+    <h1 class="display">Art</h1>
+    <p class="statement">{art.statement}</p>
+  </header>
+
+  <!-- One row per category: picture, charcoal panel, picture. -->
+  <section class="rows" aria-label="Categories">
+    {
+      rows.map((c, i) => {
+        const left = c.works[0];
+        const right = c.works[1] ?? c.works[0];
+        return (
+          <a class="row" href={`#gallery`} data-filter-link={c.slug} data-row-images={c.works.length > 2 ? 'cycle' : undefined}>
+            <span class="pic">
+              {left ? (
+                <Image src={left.image} alt="" widths={[400, 700]} sizes="(min-width: 48rem) 33vw, 50vw" data-cycle-slot="0" />
+              ) : (
+                <span class="empty">Coming soon</span>
+              )}
+            </span>
+            <span class="panel">
+              <span class="n">{pad(i + 1)}</span>
+              <span class="name">{c.name}</span>
+              <span class="meta">
+                {c.works.length} {c.works.length === 1 ? 'piece' : 'pieces'} <span class="arrow">→</span>
+              </span>
+            </span>
+            <span class="pic">
+              {right && c.works.length > 1 ? (
+                <Image src={right.image} alt="" widths={[400, 700]} sizes="(min-width: 48rem) 33vw, 50vw" data-cycle-slot="1" />
+              ) : (
+                <span class="empty">{left ? '' : 'Coming soon'}</span>
+              )}
+            </span>
+          </a>
+        );
+      })
+    }
+  </section>
+
+  <!-- All the work, filterable by category. Click a piece to see it full screen. -->
+  <section class="gallery" id="gallery" aria-labelledby="gallery-title">
+    <header class="gallery-head">
+      <h2 id="gallery-title" class="tab">Gallery</h2>
+      <div class="filters" role="group" aria-label="Filter by category">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">All <span>{pad(works.length)}</span></button>
+        {
+          categories
+            .filter((c) => c.works.length > 0)
+            .map((c) => (
+              <button type="button" class="chip" data-filter={c.slug} aria-pressed="false">
+                {c.name} <span>{pad(c.works.length)}</span>
+              </button>
+            ))
+        }
+      </div>
+    </header>
+
+    {
+      works.length === 0 ? (
+        <p class="none">Artwork will appear here once it's added.</p>
+      ) : (
+        <ul class="grid">
+          {works.map((w) => (
+            <li class="item" data-category={w.category}>
+              <button
+                type="button"
+                class="open"
+                data-open={w.index}
+                data-full={w.full}
+                data-title={w.title}
+                data-details={w.details}
+                data-alt={w.alt}
+                aria-label={`View ${w.title} full screen`}
+              >
+                <Image src={w.image} alt={w.alt} widths={[400, 700, 1000]} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 92vw" />
+              </button>
+              <p class="cap">
+                <span class="t">{w.title}</span>
+                {w.details && <span class="d">{w.details}</span>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+
+  <!-- Full-screen viewer -->
+  <dialog class="viewer" aria-label="Artwork viewer" data-viewer>
+    <figure>
+      <img alt="" data-viewer-img />
+      <figcaption>
+        <span class="t" data-viewer-title></span>
+        <span class="d" data-viewer-details></span>
+      </figcaption>
+    </figure>
+    <div class="vctl">
+      <button type="button" class="vbtn" data-viewer-prev aria-label="Previous piece">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </button>
+      <span class="count" data-viewer-count></span>
+      <button type="button" class="vbtn" data-viewer-next aria-label="Next piece">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+      </button>
+    </div>
+    <button type="button" class="vbtn close" data-viewer-close aria-label="Close viewer">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+  </dialog>
+</Base>
+
+<script>
+  // ——— Category filter ———
+  const items = [...document.querySelectorAll<HTMLElement>('.item')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+
+  const filter = (slug: string) => {
+    if (!chips.some((c) => c.dataset.filter === slug)) slug = 'all';
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === slug)));
+    items.forEach((it) => (it.hidden = slug !== 'all' && it.dataset.category !== slug));
+  };
+  chips.forEach((c) => c.addEventListener('click', () => filter(c.dataset.filter!)));
+  // Clicking a category row filters the gallery to it (the link then scrolls down).
+  document.querySelectorAll<HTMLAnchorElement>('[data-filter-link]').forEach((a) =>
+    a.addEventListener('click', () => filter(a.dataset.filterLink!)),
+  );
+
+  // ——— Rows with more than two pieces: hovering cycles the side pictures ———
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-row-images="cycle"]').forEach((row) => {
+    const slug = row.dataset.filterLink;
+    const sources = items
+      .filter((it) => it.dataset.category === slug)
+      .map((it) => it.querySelector('img')!)
+      .map((img) => ({ src: img.currentSrc || img.src, srcset: img.srcset }));
+    const slots = [...row.querySelectorAll<HTMLImageElement>('[data-cycle-slot]')];
+    let step = 0;
+    let timer: number | undefined;
+    const advance = () => {
+      step = (step + 1) % sources.length;
+      slots.forEach((img, i) => {
+        const s = sources[(step + i) % sources.length];
+        img.srcset = s.srcset;
+        img.src = s.src;
+      });
+    };
+    if (reduced) return;
+    row.addEventListener('mouseenter', () => (timer = window.setInterval(advance, 1400)));
+    row.addEventListener('mouseleave', () => clearInterval(timer));
+  });
+
+  // ——— Full-screen viewer ———
+  const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
+  if (viewer) {
+    const img = viewer.querySelector<HTMLImageElement>('[data-viewer-img]')!;
+    const title = viewer.querySelector<HTMLElement>('[data-viewer-title]')!;
+    const details = viewer.querySelector<HTMLElement>('[data-viewer-details]')!;
+    const count = viewer.querySelector<HTMLElement>('[data-viewer-count]')!;
+    let list: HTMLButtonElement[] = [];
+    let pos = 0;
+
+    const show = (i: number) => {
+      pos = (i + list.length) % list.length;
+      const b = list[pos];
+      img.src = b.dataset.full!;
+      img.alt = b.dataset.alt!;
+      title.textContent = b.dataset.title!;
+      details.textContent = b.dataset.details ?? '';
+      count.textContent = `${String(pos + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
+      b.addEventListener('click', () => {
+        // Step through only what's visible under the current filter.
+        list = [...document.querySelectorAll<HTMLButtonElement>('.item:not([hidden]) [data-open]')];
+        show(list.indexOf(b));
+        viewer.showModal();
+      }),
+    );
+    viewer.querySelector('[data-viewer-prev]')!.addEventListener('click', () => show(pos - 1));
+    viewer.querySelector('[data-viewer-next]')!.addEventListener('click', () => show(pos + 1));
+    viewer.querySelector('[data-viewer-close]')!.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(pos + 1);
+      if (e.key === 'ArrowLeft') show(pos - 1);
+    });
+    // Click the dark area around the picture to close.
+    viewer.addEventListener('click', (e) => {
+      if (e.target === viewer) viewer.close();
+    });
+    // Swipe left or right on touch screens.
+    let startX = 0;
+    viewer.addEventListener('pointerdown', (e) => (startX = e.clientX));
+    viewer.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - startX;
+      if (e.pointerType !== 'mouse' && Math.abs(dx) > 50) show(pos + (dx < 0 ? 1 : -1));
+    });
+  }
+</script>
+
+<style>
+  .preview-note {
+    margin: 0;
+    padding: 0.7rem var(--gutter);
+    background: var(--wash);
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+
+  .preview-note code {
+    font-size: 0.95em;
+    color: var(--accent);
+  }
+
+  .intro {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) var(--gutter) clamp(2rem, 4vw, 3rem);
+  }
+
+  .intro .display {
+    margin-bottom: 1.5rem;
+  }
+
+  .statement {
+    max-width: 42rem;
+    margin: 0;
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  /* ——— Category rows ——— */
+  .rows {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    display: grid;
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+    height: clamp(12rem, 24vw, 19rem);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .pic {
+    position: relative;
+    overflow: hidden;
+    background: var(--wash);
+  }
+
+  .pic :global(img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    transition: transform 700ms cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+
+  .row:hover .pic :global(img),
+  .row:focus-visible .pic :global(img) {
+    transform: scale(1.04);
+  }
+
+  .empty {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border: 1px dashed #c9c6c0;
+    font-size: 0.66rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+  }
+
+  /* The charcoal panel, like the header band. */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1.1rem, 2vw, 1.6rem);
+    background: var(--band);
+    color: var(--band-ink);
+    transition: background 250ms ease;
+  }
+
+  .row:hover .panel,
+  .row:focus-visible .panel {
+    background: #26292e;
+  }
+
+  .panel .n {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent-on-dark);
+  }
+
+  .panel .name {
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    font-size: clamp(1.05rem, 1.9vw, 1.5rem);
+    line-height: 1.2;
+  }
+
+  .panel .meta {
+    white-space: nowrap;
+    font-size: 0.66rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--band-muted);
+  }
+
+  .panel .arrow {
+    display: inline-block;
+    color: var(--accent-on-dark);
+    transition: transform 250ms ease;
+  }
+
+  .row:hover .arrow,
+  .row:focus-visible .arrow {
+    transform: translateX(4px);
+  }
+
+  /* ——— Gallery ——— */
+  .gallery {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: clamp(3.5rem, 7vw, 5.5rem) var(--gutter) 0;
+    scroll-margin-top: var(--header-h);
+  }
+
+  .gallery-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 2px solid var(--band);
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .chip {
+    border: 1px solid var(--rule);
+    border-radius: 1rem;
+    padding: 0.4rem 0.85rem;
+    background: var(--paper);
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition: border-color 200ms ease, color 200ms ease;
+  }
+
+  .chip span {
+    color: var(--accent);
+    margin-left: 0.2rem;
+  }
+
+  .chip:hover {
+    border-color: var(--ink-soft);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--band);
+    border-color: var(--band);
+    color: var(--band-ink);
+  }
+
+  .chip[aria-pressed='true'] span {
+    color: var(--accent-on-dark);
+  }
+
+  .none {
+    color: var(--muted);
+  }
+
+  /* Pieces keep their own proportions (paintings aren't all the same shape). */
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 3 17rem;
+    column-gap: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .item {
+    break-inside: avoid;
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .item[hidden] {
+    display: none;
+  }
+
+  .open {
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    background: var(--wash);
+    cursor: zoom-in;
+    overflow: hidden;
+  }
+
+  .open :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 700ms cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+
+  .open:hover :global(img),
+  .open:focus-visible :global(img) {
+    transform: scale(1.025);
+  }
+
+  .cap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0.75rem 0 0;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--accent);
+  }
+
+  .cap .t {
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    font-size: 0.82rem;
+    color: var(--ink);
+  }
+
+  .cap .d {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* ——— Viewer ——— */
+  .viewer {
+    width: 100vw;
+    height: 100svh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    border: 0;
+    background: #121316;
+    color: var(--band-ink);
+  }
+
+  .viewer[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1rem;
+  }
+
+  .viewer::backdrop {
+    background: transparent;
+  }
+
+  /* The picture takes whatever height is left above its caption. */
+  .viewer figure {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .viewer img {
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  .viewer figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 1rem;
+    text-align: center;
+  }
+
+  .viewer figcaption .t {
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    font-size: 0.85rem;
+  }
+
+  .viewer figcaption .d {
+    font-size: 0.85rem;
+    color: var(--band-muted);
+  }
+
+  .vctl {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .vbtn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 50%;
+    padding: 0;
+    background: transparent;
+    color: var(--band-ink);
+    cursor: pointer;
+    transition: border-color 200ms ease, background 200ms ease;
+  }
+
+  .vbtn:hover {
+    border-color: var(--accent-on-dark);
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .vbtn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .close {
+    position: absolute;
+    top: clamp(0.75rem, 2vw, 1.5rem);
+    right: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .count {
+    min-width: 4.5rem;
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    color: var(--band-muted);
+  }
+
+  /* Phones: the panel goes on top, pictures side by side underneath. */
+  @media (max-width: 40rem) {
+    .row {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 9rem;
+      height: auto;
+    }
+    .panel {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.9rem;
+    }
+    .panel .meta {
+      margin-left: auto;
+    }
+  }
+</style>
