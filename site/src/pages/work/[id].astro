@@ -44,7 +44,7 @@ const credits = [
       </figure>
 
       <div class="text">
-        <header class="head">
+        <header class="head align-right">
           <h1 class="display">{d.title}</h1>
           <p class="kicker">{d.subtitle}</p>
           {d.program.length > 0 && (
@@ -177,16 +177,16 @@ const credits = [
   }
 
   .head .display {
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.9rem;
   }
 
   .program {
     list-style: none;
     margin: 0.35rem 0 0;
     padding: 0;
-    font-weight: 650;
+    font-weight: 500;
     color: var(--ink-soft);
-    line-height: 1.35;
+    line-height: 1.6;
   }
 
   .feature {
@@ -353,7 +353,13 @@ const credits = [
 
   .next a {
     text-decoration: none;
-    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+    transition: color 200ms ease;
+  }
+
+  .next a:hover,
+  .next a:focus-visible {
+    color: var(--accent);
   }
 
   @media (max-width: 56rem) {

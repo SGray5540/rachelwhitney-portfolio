@@ -1,0 +1,97 @@
+---
+/** LinkedIn and email icon links, used in the header and the footer. */
+import { site } from '../data/site';
+
+interface Props {
+  /** Show the words next to the icons (the footer does; the header doesn't). */
+  labels?: boolean;
+  class?: string;
+}
+const { labels = false, class: className } = Astro.props;
+---
+
+<ul class:list={['social', { labels }, className]} aria-label="Contact">
+  {
+    site.linkedin && (
+      <li>
+        <a href={site.linkedin} rel="noopener" target="_blank" aria-label={labels ? undefined : 'LinkedIn (opens in a new tab)'}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.83v1.54h.06c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.67 4.8 6.13V21h-4v-5.02c0-1.2-.02-2.74-1.67-2.74-1.67 0-1.93 1.3-1.93 2.65V21h-4V9.75Z"
+            />
+          </svg>
+          {labels && <span>LinkedIn <span class="sr">(opens in a new tab)</span></span>}
+        </a>
+      </li>
+    )
+  }
+  <li>
+    <a href={`mailto:${site.email}`} aria-label={labels ? undefined : `Email ${site.email}`}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="3" y="5.5" width="18" height="13" rx="1"></rect>
+        <path d="m3.5 6.5 8.5 6.5 8.5-6.5"></path>
+      </svg>
+      {labels && <span>Email</span>}
+    </a>
+  </li>
+</ul>
+
+<style>
+  .social {
+    display: flex;
+    gap: 0.15rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    color: var(--band-muted);
+    text-decoration: none;
+    border-radius: 1.25rem;
+    transition: color 200ms ease, background 200ms ease, border-color 200ms ease;
+  }
+
+  .social a:hover,
+  .social a:focus-visible {
+    color: #fff;
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  /* Footer version: outlined pills with words. */
+  .labels {
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .labels a {
+    height: 2.75rem;
+    padding: 0 1.1rem 0 0.95rem;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .labels a:hover,
+  .labels a:focus-visible {
+    border-color: var(--accent-on-dark);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

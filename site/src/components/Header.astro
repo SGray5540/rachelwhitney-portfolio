@@ -1,5 +1,7 @@
 ---
 import { site } from '../data/site';
+import Logo from './Logo.astro';
+import Social from './Social.astro';
 
 const links = [
   { href: '/#work', label: 'Work' },
@@ -13,9 +15,25 @@ const isCurrent = (href: string) => !href.includes('#') && path.startsWith(href)
 ---
 
 <header class="site-header">
-  <a class="wordmark" href="/" aria-label={`${site.name}, home`}>
-    {site.name}
-  </a>
+  <div class="brand">
+    <!-- Menu button: three lines, the middle one the logo's oxblood crossbar. -->
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-btn>
+      <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="visually-hidden" data-menu-label>Open menu</span>
+    </button>
+
+    <a class="home" href="/" aria-label={`${site.name}, home`}>
+      <span class="mark"><Logo id="header-mark" /></span>
+      <span class="words">
+        <span class="name">{site.name}</span>
+        <span class="role">{site.role}</span>
+      </span>
+    </a>
+
+    <!-- Contact icons beside the logo -->
+    <Social />
+  </div>
+
   <nav aria-label="Main">
     <ul>
       {
@@ -29,10 +47,66 @@ const isCurrent = (href: string) => !href.includes('#') && path.startsWith(href)
       }
     </ul>
   </nav>
+
+  <!-- The menu panel: drops down from the band. -->
+  <div class="menu" id="site-menu" data-menu hidden>
+    <nav class="menu-inner" aria-label="Menu">
+      <ol class="menu-links">
+        {
+          links.map((l, i) => (
+            <li>
+              <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined} data-menu-link>
+                <span class="n">{String(i + 1).padStart(2, '0')}</span>
+                <span class="t">{l.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="menu-aside">
+        <p class="menu-label">Get in touch</p>
+        <a class="menu-email" href={`mailto:${site.email}`}>{site.email}</a>
+        <Social labels />
+        <p class="menu-fine">{site.location}</p>
+      </div>
+    </nav>
+  </div>
+  <div class="menu-backdrop" data-menu-backdrop hidden></div>
 </header>
 
+<script>
+  // Hamburger menu: open/close, close on Escape, a click outside, or choosing a link.
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const backdrop = document.querySelector<HTMLElement>('[data-menu-backdrop]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+
+  if (btn && menu && backdrop && label) {
+    const setOpen = (open: boolean, returnFocus = false) => {
+      btn.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Close menu' : 'Open menu';
+      menu.hidden = !open;
+      backdrop.hidden = !open;
+      document.documentElement.classList.toggle('menu-open', open);
+      if (open) menu.querySelector<HTMLAnchorElement>('[data-menu-link]')?.focus();
+      else if (returnFocus) btn.focus();
+    };
+
+    btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+    backdrop.addEventListener('click', () => setOpen(false));
+    menu.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) setOpen(false, true);
+    });
+    // Leaving the page with the menu open (back/forward cache) shouldn't bring it back open.
+    window.addEventListener('pageshow', () => setOpen(false));
+  }
+</script>
+
 <style>
+  /* A charcoal band, so the logo and contact icons read as one unit. */
   .site-header {
+    --logo-accent: var(--accent-on-dark);
     position: sticky;
     top: 0;
     z-index: 50;
@@ -42,22 +116,63 @@ const isCurrent = (href: string) => !href.includes('#') && path.startsWith(href)
     justify-content: space-between;
     gap: 1rem;
     padding: 0 var(--gutter);
-    background: rgb(255 255 255 / 0.92);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--rule);
+    background: var(--band);
+    color: var(--band-ink);
   }
 
-  .wordmark {
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.9rem, 2vw, 1.5rem);
+    min-width: 0;
+  }
+
+  .home {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
     text-decoration: none;
+    color: inherit;
+    min-width: 0;
+  }
+
+  .mark {
+    display: block;
+    height: 1.55rem;
+    flex: none;
+  }
+
+  .words {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    padding-left: 0.85rem;
+    border-left: 1px solid rgb(255 255 255 / 0.28);
+    min-width: 0;
+  }
+
+  .name {
     text-transform: uppercase;
-    font-weight: 650;
-    letter-spacing: 0.04em;
-    font-size: 0.95rem;
-    color: var(--ink-soft);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    font-size: 0.8rem;
     white-space: nowrap;
   }
 
-  ul {
+  .role {
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    font-size: 0.58rem;
+    font-weight: 500;
+    color: var(--band-muted);
+    white-space: nowrap;
+  }
+
+  .home:hover {
+    color: #fff;
+  }
+
+  .site-header > nav ul {
     display: flex;
     gap: clamp(0.9rem, 2.5vw, 2rem);
     list-style: none;
@@ -65,43 +180,255 @@ const isCurrent = (href: string) => !href.includes('#') && path.startsWith(href)
     padding: 0;
   }
 
-  nav a {
+  .site-header > nav a {
     text-decoration: none;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     font-weight: 500;
-    color: var(--muted);
+    color: var(--band-muted);
     padding: 0.25rem 0;
   }
 
-  nav a:hover,
-  nav a[aria-current='page'] {
-    color: var(--ink);
+  .site-header > nav a:hover,
+  .site-header > nav a[aria-current='page'] {
+    color: #fff;
   }
 
-  nav a[aria-current='page'] {
-    border-bottom: 1px solid currentColor;
+  .site-header > nav a[aria-current='page'] {
+    border-bottom: 1px solid var(--accent-on-dark);
   }
 
-  /* Phones: name on one row, links on the next. */
-  @media (max-width: 34rem) {
-    .site-header {
-      height: auto;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.35rem;
-      padding-top: 0.7rem;
-      padding-bottom: 0.6rem;
+  .site-header :focus-visible {
+    outline-color: #fff;
+  }
+
+  /* ——— Menu button ——— */
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-left: -0.6rem;
+    border: 0;
+    border-radius: 1.25rem;
+    padding: 0;
+    background: transparent;
+    color: var(--band-ink);
+    cursor: pointer;
+    transition: background 200ms ease;
+  }
+
+  .menu-btn:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .bars {
+    position: relative;
+    display: block;
+    width: 1.2rem;
+    height: 0.8rem;
+  }
+
+  .bars span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 250ms ease, opacity 200ms ease, width 250ms ease;
+  }
+
+  .bars span:nth-child(1) {
+    top: 0;
+  }
+
+  .bars span:nth-child(2) {
+    top: calc(50% - 0.75px);
+    width: 70%;
+    height: 2px;
+    background: var(--accent-on-dark);
+  }
+
+  .bars span:nth-child(3) {
+    bottom: 0;
+  }
+
+  .menu-btn:hover .bars span:nth-child(2) {
+    width: 100%;
+  }
+
+  /* Open: the outer lines cross into an X; the crossbar fades. */
+  .menu-btn[aria-expanded='true'] .bars span:nth-child(1) {
+    transform: translateY(calc(0.4rem - 0.75px)) rotate(45deg);
+  }
+
+  .menu-btn[aria-expanded='true'] .bars span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .menu-btn[aria-expanded='true'] .bars span:nth-child(3) {
+    transform: translateY(calc(-0.4rem + 0.75px)) rotate(-45deg);
+  }
+
+  /* ——— Menu panel ——— */
+  .menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    max-height: calc(100svh - var(--header-h));
+    overflow-y: auto;
+    background: var(--band);
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    animation: menu-in 260ms ease both;
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
     }
-    .wordmark {
-      font-size: 0.85rem;
+  }
+
+  .menu-backdrop {
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    z-index: 1;
+    background: rgb(20 20 22 / 0.35);
+  }
+
+  .menu[hidden],
+  .menu-backdrop[hidden] {
+    display: none;
+  }
+
+  .menu-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 2.5rem clamp(2rem, 6vw, 5rem);
+    padding: clamp(2rem, 4vw, 3rem) var(--gutter) clamp(2.25rem, 4vw, 3.25rem);
+  }
+
+  .menu-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .menu-links li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .menu-links a {
+    display: flex;
+    align-items: baseline;
+    gap: 1.1rem;
+    padding: 0.85rem 0;
+    color: var(--band-ink);
+    text-decoration: none;
+  }
+
+  .menu-links .n {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent-on-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .menu-links .t {
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    font-size: clamp(1.35rem, 2.6vw, 2rem);
+    transition: transform 250ms ease, color 200ms ease;
+  }
+
+  .menu-links a:hover .t,
+  .menu-links a:focus-visible .t {
+    color: #fff;
+    transform: translateX(0.35rem);
+  }
+
+  .menu-links a[aria-current='page'] .t {
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-on-dark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .menu-aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-top: 0.85rem;
+  }
+
+  .menu-label {
+    margin: 0;
+    font-size: 0.66rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--band-muted);
+  }
+
+  .menu-email {
+    color: var(--band-ink);
+    text-decoration: none;
+    font-size: 0.95rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.25);
+    overflow-wrap: anywhere;
+  }
+
+  .menu-email:hover,
+  .menu-email:focus-visible {
+    color: #fff;
+    border-color: var(--accent-on-dark);
+  }
+
+  .menu-fine {
+    margin: 0.5rem 0 0;
+    font-size: 0.72rem;
+    color: var(--band-muted);
+  }
+
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
+
+  /* Tablets: drop the role line to make room. */
+  @media (max-width: 52rem) {
+    .role {
+      display: none;
     }
-    ul {
-      gap: 1.1rem;
+  }
+
+  /* Phones: one clean row (menu, logo, icons); the menu holds the links. */
+  @media (max-width: 40rem) {
+    .site-header > nav {
+      display: none;
     }
-    nav a {
-      font-size: 0.72rem;
+    .brand {
+      flex: 1;
+      justify-content: space-between;
+    }
+    .home {
+      margin-right: auto;
+    }
+    .mark {
+      height: 1.3rem;
+    }
+    .name {
+      font-size: 0.74rem;
+    }
+    .menu-inner {
+      grid-template-columns: 1fr;
     }
   }
 </style>

@@ -24,7 +24,7 @@ export const site = {
    * Never put a phone number here: public pages get scraped.
    */
   email: 'rachel@rachelannwhitney.com',
-  linkedin: '' as string, // e.g. 'https://www.linkedin.com/in/…' (leave empty to hide)
+  linkedin: 'https://www.linkedin.com/in/rachel-whitney-260ba51a2/' as string, // leave empty to hide
 
   /**
    * false = ask search engines not to index the site (use while it's a preview).

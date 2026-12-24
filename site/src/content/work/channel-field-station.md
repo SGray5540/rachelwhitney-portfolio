@@ -7,8 +7,9 @@ program: [Community Center, Material Laboratory, Residential Facilities]
 term: Spring 2026
 studio: Studio Clare Olsen
 summary: A research field station beside the Andree Clark Bird Refuge, rooted in Santa Barbara's adobe building tradition.
-strip: ../../assets/work/channel-strip.jpg
-stripAlt: Interior rendering looking through a gridded glass wall toward a white adobe arch.
+strip: ../../assets/work/channel-elevation.jpg
+stripAlt: Watercolour elevation of the field station, a white adobe building with a clay tile roof and a tiled doorway, with people on the terrace and steps.
+cardFocus: 45% 50%
 feature: ../../assets/work/channel-render.jpg
 featureAlt: Aerial rendering of the field station, with adobe buildings and a glass greenhouse.
 designers: [Rachel Whitney]
