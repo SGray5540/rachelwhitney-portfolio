@@ -5,6 +5,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { Logos } from './collections/Logos'
 import { Media } from './collections/Media'
 import { Projects } from './collections/Projects'
 import { Users } from './collections/Users'
@@ -32,7 +33,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' · Rachel Whitney CMS' },
   },
-  collections: [Projects, Media, Users],
+  collections: [Projects, Media, Logos, Users],
   globals: [HomePage, AboutPage, ResumePage, SiteSettings],
   editor: lexicalEditor(),
   secret: isBuildPhase ? 'build-phase-placeholder' : requireSecret('PAYLOAD_SECRET'),

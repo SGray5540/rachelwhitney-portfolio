@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     projects: Project;
     media: Media;
+    logos: Logo;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,6 +80,7 @@ export interface Config {
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    logos: LogosSelect<false> | LogosSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -262,6 +264,37 @@ export interface Media {
   };
 }
 /**
+ * Logos to choose from in Site settings → Brand. Add your own by pasting SVG code.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "logos".
+ */
+export interface Logo {
+  id: number;
+  name: string;
+  /**
+   * Paste the logo’s SVG code. It is cleaned when saved: scripts, links and anything that isn’t drawing are removed. Use currentColor for lines that should follow the text colour, and var(--logo-accent) for the accent.
+   */
+  svg: string;
+  description?: string | null;
+  /**
+   * An id for the logo, filled in from the name. Used by the site and the import script.
+   */
+  slug?: string | null;
+  family?: ('Title block' | 'Ligature' | 'Monogram') | null;
+  source: 'catalog' | 'custom' | 'claude';
+  /**
+   * The logo this one is a variation of, if any.
+   */
+  basedOn?: (number | null) | Logo;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -319,6 +352,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'logos';
+        value: number | Logo;
       } | null)
     | ({
         relationTo: 'users';
@@ -445,6 +482,22 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "logos_select".
+ */
+export interface LogosSelect<T extends boolean = true> {
+  name?: T;
+  svg?: T;
+  description?: T;
+  slug?: T;
+  family?: T;
+  source?: T;
+  basedOn?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -691,9 +744,68 @@ export interface SiteSetting {
    */
   resumePdf?: (number | null) | Media;
   /**
-   * Highlight color for links and details, as a hex code (e.g. #c46a3a).
+   * Pick from the Logos list, or add your own there. Empty = the default (Continuous Shared Stroke).
    */
-  accentColor?: string | null;
+  logo?: (number | null) | Logo;
+  colour:
+    | 'clean'
+    | 'oxblood'
+    | 'dusty-rose'
+    | 'mauve'
+    | 'plum'
+    | 'taupe'
+    | 'stone'
+    | 'bronze'
+    | 'ochre'
+    | 'mustard'
+    | 'saffron'
+    | 'brass'
+    | 'straw'
+    | 'olive'
+    | 'lichen'
+    | 'sage'
+    | 'forest'
+    | 'spruce'
+    | 'teal'
+    | 'petrol'
+    | 'fog-blue'
+    | 'slate'
+    | 'dusk-blue'
+    | 'blush'
+    | 'peach'
+    | 'butter'
+    | 'mint'
+    | 'seafoam'
+    | 'powder-blue'
+    | 'periwinkle'
+    | 'lavender'
+    | 'lilac'
+    | 'custom';
+  /**
+   * A hex code. A lighter partner for the charcoal band is worked out automatically.
+   */
+  customColour?: string | null;
+  /**
+   * From 0.3 (soft, greyer) to 1 (the colour at full strength). Hue and lightness stay the same.
+   */
+  strength: number;
+  brand?: {
+    logo: {
+      slug: string;
+      name: string;
+      svg: string;
+    };
+    accent: {
+      light: string;
+      dark: string;
+    };
+    colour: string;
+    strength: number;
+  };
+  /**
+   * Off: the Art page is a private draft (visible in previews, not on the live site). Turn on when it’s ready.
+   */
+  showArt?: boolean | null;
   /**
    * Leave off while the site is a preview; turn on at launch.
    */
@@ -814,7 +926,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   email?: T;
   linkedin?: T;
   resumePdf?: T;
-  accentColor?: T;
+  logo?: T;
+  colour?: T;
+  customColour?: T;
+  strength?: T;
+  brand?: T;
+  showArt?: T;
   indexable?: T;
   updatedAt?: T;
   createdAt?: T;

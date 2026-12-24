@@ -13,14 +13,17 @@ const slugify = (value: string) =>
  * URL-friendly identifier (e.g. "channel-field-station" → /work/channel-field-station/).
  * Filled in from the title automatically if left empty; editable in the sidebar.
  */
-export const slugField = (sourceField = 'title'): Field => ({
+export const slugField = (
+  sourceField = 'title',
+  description = 'The page address. Filled in from the title if left empty. Changing it changes the URL.',
+): Field => ({
   name: 'slug',
   type: 'text',
   unique: true,
   index: true,
   admin: {
     position: 'sidebar',
-    description: 'The page address. Filled in from the title if left empty. Changing it changes the URL.',
+    description,
   },
   hooks: {
     beforeValidate: [

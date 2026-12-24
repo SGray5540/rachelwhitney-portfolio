@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import config from '@/payload.config'
 
 let payload: Payload
-const created: { collection: 'projects' | 'media'; id: number }[] = []
+const created: { collection: 'projects' | 'media' | 'logos'; id: number }[] = []
 
 // A 1×1 white JPEG, so the test doesn't need an image file on disk.
 const tinyJpeg = Buffer.from(
@@ -32,11 +32,22 @@ describe('access rules', () => {
     const media = await payload.create({
       collection: 'media',
       data: { alt: 'test image' },
-      file: { data: tinyJpeg, mimetype: 'image/jpeg', name: 'access-test.jpg', size: tinyJpeg.length },
+      file: {
+        data: tinyJpeg,
+        mimetype: 'image/jpeg',
+        name: 'access-test.jpg',
+        size: tinyJpeg.length,
+      },
     })
     created.push({ collection: 'media', id: media.id })
 
-    const base = { subtitle: 's', summary: 's', category: 'project' as const, order: 999, strip: media.id }
+    const base = {
+      subtitle: 's',
+      summary: 's',
+      category: 'project' as const,
+      order: 999,
+      strip: media.id,
+    }
     const draft = await payload.create({
       collection: 'projects',
       data: { ...base, title: 'Access test draft', _status: 'draft' },
@@ -46,7 +57,10 @@ describe('access rules', () => {
       collection: 'projects',
       data: { ...base, title: 'Access test published', _status: 'published' },
     })
-    created.push({ collection: 'projects', id: draft.id }, { collection: 'projects', id: published.id })
+    created.push(
+      { collection: 'projects', id: draft.id },
+      { collection: 'projects', id: published.id },
+    )
 
     // overrideAccess: false = apply the access rules, as for an anonymous HTTP request.
     const asAnonymous = await payload.find({
@@ -69,6 +83,46 @@ describe('access rules', () => {
         collection: 'projects',
         overrideAccess: false,
         data: { title: 'x', subtitle: 'x', summary: 'x', category: 'project', order: 1, strip: 1 },
+      }),
+    ).rejects.toThrow()
+  })
+
+  it('lets the site builder read logos and the computed brand, but only editors add logos', async () => {
+    const logo = await payload.create({
+      collection: 'logos',
+      data: {
+        name: 'Access test logo',
+        source: 'custom',
+        svg: '<svg viewBox="0 0 10 10" onload="alert(1)"><path d="M0 0L9 9"/></svg>',
+      },
+    })
+    created.push({ collection: 'logos', id: logo.id })
+    expect(logo.svg).not.toContain('onload')
+
+    const read = await payload.findByID({ collection: 'logos', id: logo.id, overrideAccess: false })
+    expect(read.name).toBe('Access test logo')
+    await expect(
+      payload.create({
+        collection: 'logos',
+        overrideAccess: false,
+        data: { name: 'x', source: 'custom', svg: '<svg viewBox="0 0 1 1"></svg>' },
+      }),
+    ).rejects.toThrow()
+
+    const settings = await payload.findGlobal({ slug: 'site-settings', overrideAccess: false })
+    expect(settings.brand?.accent.light).toMatch(/^#[0-9a-f]{6}$/)
+    expect(settings.brand?.logo.svg).toContain('<svg')
+  })
+
+  it('refuses SVG files in Media (logos go through the Logos section, which cleans them)', async () => {
+    const svg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+    )
+    await expect(
+      payload.create({
+        collection: 'media',
+        data: { alt: 'svg test' },
+        file: { data: svg, mimetype: 'image/svg+xml', name: 'evil.svg', size: svg.length },
       }),
     ).rejects.toThrow()
   })

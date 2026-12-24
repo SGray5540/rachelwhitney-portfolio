@@ -1,0 +1,6 @@
+{
+  "note": "What the site uses until Rachel picks something else in the CMS. 'colour' is a slug from palette.json; 'strength' scales its saturation (see palette.json).",
+  "logo": "continuous-shared-stroke",
+  "colour": "oxblood",
+  "strength": 0.55
+}

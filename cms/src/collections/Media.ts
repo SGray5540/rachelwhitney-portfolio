@@ -25,7 +25,9 @@ export const Media: CollectionConfig = {
   upload: {
     // Stored on a Docker volume in production (MEDIA_DIR), never in git.
     staticDir: process.env.MEDIA_DIR || path.resolve(dirname, '../../media'),
-    mimeTypes: ['image/*', 'application/pdf'],
+    // Raster images and PDFs only. SVGs can carry scripts, so logos go in the Logos section,
+    // which cleans them on save; Media never accepts them.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'image/tiff', 'image/heic', 'image/heif', 'application/pdf'],
     // Lets Rachel click the part of an image that matters; cards and crops keep it in view.
     focalPoint: true,
     imageSizes: [{ name: 'thumbnail', width: 480 }],
