@@ -4,5 +4,8 @@
  */
 if (document.querySelector('[data-edit-bar]')) {
   import('./editor');
+  import('./richtext');
+  import('./lists');
   import('./photos');
+  import('./projects');
 }

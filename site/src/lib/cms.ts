@@ -73,17 +73,17 @@ function payloadError(body: unknown): string {
 }
 
 /**
- * Change something in the CMS (edit mode only): POST or PATCH JSON, return the JSON answer.
+ * Change something in the CMS (edit mode only): POST, PATCH or DELETE, return the JSON answer.
  * Throws with Payload's own explanation when it refuses (e.g. a required field left empty).
  */
-export async function cmsSend<T>(method: 'POST' | 'PATCH', path: string, body: unknown, token?: string): Promise<T> {
+export async function cmsSend<T>(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown, token?: string): Promise<T> {
   if (!cmsUrl) throw new Error(`cmsSend('${path}') was called, but CMS_URL isn't set`);
   const url = `${cmsUrl}${path}`;
   const auth: Record<string, string> = token ? { Authorization: `JWT ${token}` } : {};
   const response = await fetch(url, {
     method,
     headers: headers({ 'Content-Type': 'application/json', ...auth }),
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
   }).catch((err: Error) => {
     throw new Error(`Couldn't reach the CMS at ${url}: ${err.message}`);

@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Edit from '../edit/Edit.astro';
-import { editable } from '../edit/mode';
+import List from '../edit/List.astro';
+import { EDIT, editable, editableList, listItem } from '../edit/mode';
 import { getResume, getSettings } from '../lib/content';
 
 const site = await getSettings();
@@ -22,34 +23,43 @@ const { doc, sections: resume, skills } = await getResume();
       <!-- <p><a class="download" href="/rachel-whitney-resume.pdf" download>Download PDF</a></p> -->
     </header>
 
-    {
-      resume.map((section, s) => (
-        <section class="row">
-          <h2 class="heading tab" {...editable(doc, `sections.${s}.heading`)}>{section.heading}</h2>
-          <div class="entries">
-            {section.entries.map((e, n) => (
-              <div class="entry">
-                <h3>
-                  <Edit doc={doc} path={`sections.${s}.entries.${n}.title`}>{e.title}</Edit>
-                  {e.role && <span class="role">, <Edit doc={doc} path={`sections.${s}.entries.${n}.role`}>{e.role}</Edit></span>}
-                </h3>
-                <p class="dates" {...editable(doc, `sections.${s}.entries.${n}.dates`)}>{e.dates}</p>
-                {e.detail.map((line, l) => (
-                  <p class="detail" {...editable(doc, `sections.${s}.entries.${n}.detail@${l}`)}>{line}</p>
-                ))}
-              </div>
-            ))}
-          </div>
-        </section>
-      ))
-    }
+    <List doc={doc} path="sections" noun="section">
+      {
+        resume.map((section, s) => (
+          <section class="row" {...listItem()}>
+            <h2 class="heading tab" {...editable(doc, `sections.${s}.heading`)}>{section.heading}</h2>
+            <div class="entries" {...editableList(doc, `sections.${s}.entries`, 'entry')}>
+              {section.entries.map((e, n) => (
+                <div class="entry" {...listItem()}>
+                  <h3>
+                    <Edit doc={doc} path={`sections.${s}.entries.${n}.title`}>{e.title}</Edit>
+                    {e.role && <span class="role">, <Edit doc={doc} path={`sections.${s}.entries.${n}.role`}>{e.role}</Edit></span>}
+                    {!e.role && EDIT && (
+                      <span class="role edit-only">
+                        <Edit doc={doc} path={`sections.${s}.entries.${n}.role`} placeholder="Add a role" hideEmpty />
+                      </span>
+                    )}
+                  </h3>
+                  <p class="dates" {...editable(doc, `sections.${s}.entries.${n}.dates`)}>{e.dates}</p>
+                  <List doc={doc} path={`sections.${s}.entries.${n}.detail@`} noun="line">
+                    {e.detail.map((line, l) => (
+                      <p class="detail" {...listItem()} {...editable(doc, `sections.${s}.entries.${n}.detail@${l}`)}>{line}</p>
+                    ))}
+                  </List>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </List>
 
     <section class="row">
       <h2 class="heading tab">Skills</h2>
-      <div class="entries">
+      <div class="entries" {...editableList(doc, 'skills', 'skill group')}>
         {
           skills.map((s, k) => (
-            <p class="skill">
+            <p class="skill" {...listItem()}>
               <strong><Edit doc={doc} path={`skills.${k}.label`}>{s.label}</Edit>:</strong> <Edit doc={doc} path={`skills.${k}.items`} kind="list">{s.items.join(', ')}</Edit>
             </p>
           ))
