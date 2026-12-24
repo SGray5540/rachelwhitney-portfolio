@@ -1,10 +1,11 @@
 ---
-import { site } from '../data/site';
+import { site, showArt } from '../data/site';
 import Logo from './Logo.astro';
 import Social from './Social.astro';
 
 const links = [
   { href: '/#work', label: 'Work' },
+  ...(showArt ? [{ href: '/art/', label: 'Art' }] : []),
   { href: '/about/', label: 'About' },
   { href: '/resume/', label: 'Résumé' },
   { href: '/#contact', label: 'Contact' },

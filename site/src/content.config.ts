@@ -52,4 +52,29 @@ const work = defineCollection({
     }),
 });
 
-export const collections = { work };
+/**
+ * One file in src/content/art/ = one artwork on the Art page.
+ * Only the fields at the top are used (no body text needed).
+ */
+const art = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/art' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      /** One of the category slugs in src/data/site.ts (watercolor, sketch, travel, mixed-media). */
+      category: z.enum(['watercolor', 'sketch', 'travel', 'mixed-media']),
+      image: image(),
+      alt: z.string(),
+      /** e.g. "Watercolor on paper" */
+      medium: z.string().optional(),
+      year: z.union([z.number(), z.string()]).optional(),
+      /** Where it was made, e.g. "Florence, Italy" */
+      place: z.string().optional(),
+      /** Lower numbers appear first within a category. */
+      order: z.number().default(100),
+      /** Set to true to hide a piece without deleting it. */
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { work, art };

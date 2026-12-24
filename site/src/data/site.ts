@@ -33,6 +33,36 @@ export const site = {
   indexable: false,
 };
 
+/**
+ * The Art page (watercolors, sketches, travel sketchbooks).
+ * Each artwork is one small file in src/content/art/.
+ */
+export const art = {
+  /**
+   * false = the page is hidden on the live site: it isn't built and isn't in the menu.
+   * It still shows when running the site locally (npm run dev), so it can be previewed.
+   * Flip to true when it has enough work to share.
+   */
+  visible: false,
+  /** TODO (Rachel): a few sentences in her own words about her drawing and painting. */
+  statement:
+    'Alongside studio work, I draw and paint to see places more slowly: the light on a waterfront, the way a wall meets the ground. These are watercolors and sketches from travel, coursework and everyday observation.',
+  /** Categories, in the order they appear. Each artwork names one of these slugs. */
+  categories: [
+    { slug: 'watercolor', name: 'Watercolors' },
+    { slug: 'sketch', name: 'Sketches' },
+    { slug: 'travel', name: 'Travel Sketchbooks' },
+    { slug: 'mixed-media', name: 'Mixed Media' },
+  ],
+} as const;
+
+/**
+ * Whether to build and link the Art page: when published, or always while developing locally.
+ * `import.meta.env` only exists inside Astro; the CMS import script also reads this file,
+ * so the `?.` keeps it from crashing there.
+ */
+export const showArt = art.visible || import.meta.env?.DEV === true;
+
 export const about = [
   'This architectural portfolio presents a collection of work that represents who I am as a student and designer.',
   'Throughout my education I have learned how to communicate ideas through visual storytelling, allowing the graphics of a project to speak to the architecture itself. Coming from a background in graphic design, which I studied in high school, I have enjoyed exploring new ways to tell architectural stories through drawing, representation, and presentation.',
