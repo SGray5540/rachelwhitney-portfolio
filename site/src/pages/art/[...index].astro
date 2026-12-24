@@ -9,9 +9,11 @@
 import { Image, getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { art, showArt } from '../../data/site';
+import { art } from '../../data/site';
+import { getSettings } from '../../lib/content';
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const { showArt } = await getSettings();
   return showArt ? [{ params: { index: undefined } }] : [];
 }
 

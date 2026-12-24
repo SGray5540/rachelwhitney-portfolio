@@ -1,8 +1,11 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { about, future, site } from '../data/site';
+import { about, future } from '../data/site';
+import { getSettings } from '../lib/content';
 import aboutStrip from '../assets/work/about-strip.jpg';
+
+const site = await getSettings();
 ---
 
 <Base title="About" description={about[1]}>

@@ -1,7 +1,10 @@
 ---
-import { site, showArt } from '../data/site';
+import { getSettings } from '../lib/content';
 import Logo from './Logo.astro';
 import Social from './Social.astro';
+
+const site = await getSettings();
+const { showArt } = site;
 const year = new Date().getFullYear();
 ---
 

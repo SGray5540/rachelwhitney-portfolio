@@ -5,7 +5,15 @@ import { join } from 'node:path';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../data/site';
+import { getSettings } from '../lib/content';
+
+const site = await getSettings();
+// Hex codes only (checked in lib/content.ts), so they're safe to put inside a <style> tag.
+// `:root:root` is more specific than global.css's `:root`, so it wins even though Astro puts
+// the global stylesheet after this tag.
+const { light, dark } = site.accent;
+const accentCss =
+  light === '#663537' && dark === '#a45b5e' ? '' : `:root:root{--accent:${light};--accent-on-dark:${dark}}`;
 
 interface Props {
   title?: string;
@@ -56,6 +64,8 @@ const ogImage = new URL(image ?? asset('og.png'), Astro.site);
     <meta property="og:image:alt" content={`${site.name}, ${site.role}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="generator" content={Astro.generator} />
+    {/* Brand colours from the CMS. Only needed when they differ from the defaults in global.css. */}
+    {accentCss && <style is:inline set:html={accentCss} />}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
