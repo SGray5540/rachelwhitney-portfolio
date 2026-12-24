@@ -239,6 +239,10 @@ export type Work = {
     cardFocus: string;
     /** The strip's focal point as a CSS object-position (CMS only; local files use the CSS default). */
     focus?: string;
+    /** Edit mode: a new project without its main photo yet (a placeholder is shown instead). */
+    needsPhoto?: boolean;
+    /** Edit mode: never published (only these can be discarded from their page). */
+    neverPublished?: boolean;
     feature?: Img;
     featureAlt?: string;
     award?: string;
@@ -277,11 +281,20 @@ type CmsProject = {
 
 const remote = (m: CmsMedia): Img => ({ src: cmsFileUrl(m.url), width: m.width ?? 1600, height: m.height ?? 1200 });
 
+/** Stands in for the main photo of a new project until she adds one (served by edit mode). */
+const PLACEHOLDER: CmsMedia = { url: '/edit-api/placeholder.svg', alt: '', width: 900, height: 1200 };
+
 /** Edit mode: projects straight from the CMS, drafts included, images served by URL. */
 async function liveWork(): Promise<Work[]> {
   const { docs } = await cmsGet<{ docs: CmsProject[] }>(`/api/projects?depth=1&limit=200&sort=order${draft}`);
+  // Which projects are on the live site. (Logged in, the CMS would also list never-published
+  // ones, so ask for published ones by name.)
+  const live = await cmsGet<{ docs: { id: number }[] }>(
+    '/api/projects?depth=0&limit=200&select[id]=true&where[_status][equals]=published',
+  );
+  const liveIds = new Set(live.docs.map((d) => d.id));
   return docs
-    .filter((p) => p.strip) // a brand-new draft without a main image can't be shown yet
+    .map((p) => ({ ...p, needsPhoto: !p.strip, strip: p.strip ?? PLACEHOLDER }))
     .map((p) => ({
       id: p.slug,
       doc: DOC.project(p.id),
@@ -295,10 +308,12 @@ async function liveWork(): Promise<Work[]> {
         term: p.term ?? undefined,
         studio: p.studio ?? undefined,
         summary: p.summary ?? '',
-        strip: remote(p.strip!),
-        stripAlt: p.strip!.alt,
-        cardFocus: `${p.strip!.focalX ?? 50}% ${p.strip!.focalY ?? 35}%`,
-        focus: `${p.strip!.focalX ?? 50}% ${p.strip!.focalY ?? 50}%`,
+        strip: p.needsPhoto ? { src: PLACEHOLDER.url, width: 900, height: 1200 } : remote(p.strip),
+        needsPhoto: p.needsPhoto,
+        neverPublished: !liveIds.has(p.id),
+        stripAlt: p.strip.alt,
+        cardFocus: `${p.strip.focalX ?? 50}% ${p.strip.focalY ?? 35}%`,
+        focus: `${p.strip.focalX ?? 50}% ${p.strip.focalY ?? 50}%`,
         feature: p.feature ? remote(p.feature) : undefined,
         featureAlt: p.feature?.alt,
         award: p.award ?? undefined,

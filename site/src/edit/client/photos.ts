@@ -25,7 +25,9 @@ const hint = document.querySelector<HTMLElement>('[data-photo-hint]')!;
 type Photo = { src: string; srcset: string; width: number; height: number; alt: string; focalX: number; focalY: number; focus: string };
 
 /** What the dialog is working on. */
-let target: { el: HTMLImageElement; key: string; doc: string; path: string; crop: boolean } | null = null;
+// `el` is the photo on the page: an <img>, a "+ Add a feature image" button, or null when
+// adding a new gallery photo (path "gallery.+").
+let target: { el: HTMLElement | null; key: string; doc: string; path: string; crop: boolean } | null = null;
 let current: Photo | null = null; // the photo there now (null if none yet)
 let upload: { blob: Blob; name: string; url: string } | null = null; // a newly chosen photo
 let focal = { x: 50, y: 50 };
@@ -40,13 +42,14 @@ const showError = (text: string) => {
 
 // ─── Opening ─────────────────────────────────────────────────────────────────────────────
 
-async function open(el: HTMLImageElement) {
+async function open(el: HTMLElement) {
   const [doc, path] = el.dataset.editPhoto!.split('|');
   target = { el, key: el.dataset.editPhoto!, doc, path, crop: el.hasAttribute('data-edit-photo-crop') };
   upload = null;
   showError('');
   title.textContent = 'Update this photo?';
-  thumb.src = el.currentSrc || el.src;
+  thumb.hidden = !(el instanceof HTMLImageElement);
+  if (el instanceof HTMLImageElement) thumb.src = el.currentSrc || el.src;
   askStep.hidden = false;
   detailStep.hidden = true;
   adjustBtn.textContent = target.crop ? 'Adjust crop & description' : 'Edit description';
@@ -80,7 +83,7 @@ document.addEventListener(
   'click',
   (e) => {
     if (document.documentElement.classList.contains('edit-preview')) return;
-    const el = (e.target as HTMLElement).closest<HTMLImageElement>('[data-edit-photo]');
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-edit-photo]');
     if (!el) return;
     e.preventDefault();
     e.stopPropagation();
@@ -147,6 +150,7 @@ fileInput.addEventListener('change', async () => {
     upload = { ...prepared, url: URL.createObjectURL(prepared.blob) };
     focal = { x: 50, y: 50 };
     showDetail(upload.url, '', 'Your new photo');
+    if (!dialog.open) dialog.showModal(); // adding a gallery photo goes straight to the picker
     altField.focus();
   } catch (err) {
     askStep.hidden ? showError((err as Error).message) : (askText.textContent = (err as Error).message);
@@ -270,10 +274,24 @@ saveBtn.addEventListener('click', async () => {
     status('Photo not saved', 'error');
     return;
   }
-  applyToPage(key, body.photo);
   status(upload ? 'New photo saved as a draft' : 'Photo updated', 'saved');
   document.dispatchEvent(new CustomEvent('edit:changed'));
+  // A photo in a spot that was empty (or a new gallery photo) changes the page's layout:
+  // reload to show it properly. Otherwise swap it in where it is.
+  const reload = body.added || !current || !(target.el instanceof HTMLImageElement);
   dialog.close();
+  if (reload) location.reload();
+  else applyToPage(key, body.photo);
+});
+
+// "+ Add photo" under a gallery: straight to the photo picker, then the description step.
+document.addEventListener('edit:add-photo', (e) => {
+  const { doc, path } = (e as CustomEvent<{ doc: string; path: string }>).detail;
+  target = { el: null, key: `${doc}|${path}`, doc, path, crop: false };
+  current = null;
+  upload = null;
+  showError('');
+  choose();
 });
 
 dialog.addEventListener('close', () => {

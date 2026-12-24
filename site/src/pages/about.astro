@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { editable, editablePhoto } from '../edit/mode';
+import { EDIT, editable, editablePhoto, editableRich } from '../edit/mode';
 import { getAbout, getSettings } from '../lib/content';
 import aboutStrip from '../assets/work/about-strip.jpg';
 
@@ -27,13 +27,13 @@ const image = about.image
 
     <div class="text">
       <h1 class="display">About</h1>
-      <div class="prose" set:html={about.html} />
+      <div class="prose" set:html={about.html} {...editableRich(about.doc, 'about', 'Write about yourself…')} />
 
       {
-        about.futureHtml && (
+        (about.futureHtml || EDIT) && (
           <>
-            <h2 class="display future" {...editable(about.doc, 'futureHeading')}>{about.futureHeading}</h2>
-            <div class="prose" set:html={about.futureHtml} />
+            <h2 class:list={['display future', { 'edit-only': !about.futureHtml }]} {...editable(about.doc, 'futureHeading')}>{about.futureHeading}</h2>
+            <div class="prose" set:html={about.futureHtml} {...editableRich(about.doc, 'future', 'Optional: what’s next for you. Leave empty to hide this section.')} />
           </>
         )
       }

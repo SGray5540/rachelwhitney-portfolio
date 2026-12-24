@@ -10,8 +10,12 @@ interface Props {
   doc?: string;
   path: string;
   kind?: EditKind;
+  /** Shown faintly while empty (edit mode only). */
+  placeholder?: string;
+  /** While empty, only shown when the pointer is over its list item. */
+  hideEmpty?: boolean;
 }
-const { doc, path, kind } = Astro.props;
+const { doc, path, kind, placeholder, hideEmpty } = Astro.props;
 ---
 
-{EDIT && doc ? <span {...editable(doc, path, kind)}><slot /></span> : <slot />}
+{EDIT && doc ? <span {...editable(doc, path, { kind, placeholder, hideEmpty })}><slot /></span> : <slot />}

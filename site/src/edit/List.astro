@@ -1,0 +1,25 @@
+---
+/**
+ * Wraps a list that has no single containing element of its own (the résumé's sections are
+ * siblings in the page). In edit mode it adds an invisible wrapper (display: contents, so the
+ * layout doesn't change) marked as a list; on the public site it adds nothing at all.
+ */
+import { EDIT, editableList } from './mode';
+
+interface Props {
+  doc?: string;
+  path: string;
+  noun: string;
+}
+const { doc, path, noun } = Astro.props;
+---
+
+{
+  EDIT && doc ? (
+    <div style="display: contents" {...editableList(doc, path, noun)}>
+      <slot />
+    </div>
+  ) : (
+    <slot />
+  )
+}

@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Edit from '../../edit/Edit.astro';
-import { editable, editablePhoto } from '../../edit/mode';
+import { EDIT, editable, editableList, editablePhoto, editableRich, listItem } from '../../edit/mode';
 import { getWork, imgUrl, type Work } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -31,11 +31,12 @@ if (!entry) {
 const d = entry.data;
 const doc = entry.doc;
 
+// Edit mode shows every group, even empty ones, so she can add to them.
 const credits = [
-  { label: d.designers.length > 1 ? 'Designers' : 'Designer', items: d.designers, field: 'designers' },
-  { label: 'Software', items: d.software, field: 'software' },
-  { label: 'Analog', items: d.analog, field: 'analog' },
-].filter((c) => c.items.length > 0);
+  { label: d.designers.length > 1 ? 'Designers' : 'Designer', items: d.designers, field: 'designers', noun: 'designer' },
+  { label: 'Software', items: d.software, field: 'software', noun: 'software' },
+  { label: 'Analog', items: d.analog, field: 'analog', noun: 'tool' },
+].filter((c) => EDIT || c.items.length > 0);
 ---
 
 <Base title={d.title} description={d.summary}>
@@ -57,30 +58,44 @@ const credits = [
       <div class="text">
         <header class="head align-right">
           <h1 class="display" {...editable(doc, 'title')}>{d.title}</h1>
-          <p class="kicker" {...editable(doc, 'subtitle')}>{d.subtitle}</p>
-          {d.program.length > 0 && (
-            <ul class="program">
+          <p class="kicker" {...editable(doc, 'subtitle', { placeholder: 'Add a subtitle' })}>{d.subtitle}</p>
+          {(d.program.length > 0 || EDIT) && (
+            <ul class:list={['program', { 'edit-only': !d.program.length }]} {...editableList(doc, 'program', 'tag')}>
               {d.program.map((p, i) => (
-                <li {...editable(doc, `program.${i}`)}>{p}</li>
+                <li {...listItem()} {...editable(doc, `program.${i}`)}>{p}</li>
               ))}
             </ul>
           )}
         </header>
+
+        {EDIT && doc && (
+          <p class="edit-only edit-field">
+            <span class="label">Summary</span>
+            <span {...editable(doc, 'summary', { placeholder: 'One sentence about the project, shown on link previews and in search results.' })}>{d.summary}</span>
+          </p>
+        )}
 
         {d.feature && (
           <figure class="feature">
             <Image {...d.feature} alt={d.featureAlt ?? ''} widths={[500, 800, 1100]} sizes="(min-width: 56rem) 40vw, 90vw" {...editablePhoto(doc, 'feature')} />
           </figure>
         )}
+        {!d.feature && EDIT && doc && (
+          <button type="button" class="edit-only edit-add-photo" {...editablePhoto(doc, 'feature')}>+ Add a feature image (optional)</button>
+        )}
 
-        {d.award && <p class="award"><span class="label">Award</span><Edit doc={doc} path="award">{d.award}</Edit></p>}
+        {(d.award || EDIT) && (
+          <p class:list={['award', { 'edit-only': !d.award }]}>
+            <span class="label">Award</span><Edit doc={doc} path="award" placeholder="Add an award (optional)">{d.award}</Edit>
+          </p>
+        )}
 
-        <div class="prose" set:html={entry.html} />
+        <div class="prose" set:html={entry.html} {...editableRich(doc, 'body', 'Write about the project…')} />
 
-        {d.materials.length > 0 && (
-          <dl class="materials">
+        {(d.materials.length > 0 || EDIT) && (
+          <dl class:list={['materials', { 'edit-only': !d.materials.length }]} {...editableList(doc, 'materials', 'material')}>
             {d.materials.map((m, i) => (
-              <div>
+              <div {...listItem()}>
                 <dt {...editable(doc, `materials.${i}.name`)}>{m.name}</dt>
                 <dd {...editable(doc, `materials.${i}.note`)}>{m.note}</dd>
               </div>
@@ -88,12 +103,12 @@ const credits = [
           </dl>
         )}
 
-        {d.team.length > 0 && (
-          <section class="team" aria-label="Team">
+        {(d.team.length > 0 || EDIT) && (
+          <section class:list={['team', { 'edit-only': !d.team.length }]} aria-label="Team">
             <p class="label">Team</p>
-            <ul>
+            <ul {...editableList(doc, 'team', 'team member')}>
               {d.team.map((t, i) => (
-                <li>
+                <li {...listItem()}>
                   <Edit doc={doc} path={`team.${i}.name`}>{t.name}</Edit> <span {...editable(doc, `team.${i}.role`)}>{t.role}</span>
                 </li>
               ))}
@@ -101,21 +116,21 @@ const credits = [
           </section>
         )}
 
-        {(d.term || d.studio) && (
-          <p class="term small-caps">
-            <Edit doc={doc} path="term">{d.term}</Edit>
-            {d.term && d.studio && <br />}
-            <Edit doc={doc} path="studio">{d.studio}</Edit>
+        {(d.term || d.studio || EDIT) && (
+          <p class:list={['term small-caps', { 'edit-only': !d.term && !d.studio }]}>
+            <Edit doc={doc} path="term" placeholder="Add a term, e.g. Winter 2026">{d.term}</Edit>
+            {((d.term && d.studio) || EDIT) && <br />}
+            <Edit doc={doc} path="studio" placeholder="Add a studio">{d.studio}</Edit>
           </p>
         )}
 
         {credits.length > 0 && (
           <dl class="credits">
             {credits.map((c) => (
-              <div>
+              <div class:list={[{ 'edit-only': !c.items.length }]} {...editableList(doc, c.field, c.noun)}>
                 <dt class="label">{c.label}</dt>
                 {c.items.map((item, i) => (
-                  <dd {...editable(doc, `${c.field}.${i}`)}>{item}</dd>
+                  <dd {...listItem()} {...editable(doc, `${c.field}.${i}`)}>{item}</dd>
                 ))}
               </div>
             ))}
@@ -124,10 +139,10 @@ const credits = [
       </div>
     </div>
 
-    {d.gallery.length > 0 && (
-      <section class="gallery" aria-label="Drawings and images">
+    {(d.gallery.length > 0 || EDIT) && (
+      <section class:list={['gallery', { 'edit-only': !d.gallery.length }]} aria-label="Drawings and images" {...editableList(doc, 'gallery', 'photo', 'photo')}>
         {d.gallery.map((g, i) => (
-          <figure class={g.span}>
+          <figure class={g.span} {...listItem()} data-span={EDIT ? g.span : undefined}>
             <a href={imgUrl(g.image)} aria-label={`Open full-size image: ${g.alt}`}>
               <Image
                 {...g.image}
@@ -137,10 +152,18 @@ const credits = [
                 {...editablePhoto(doc, `gallery.${i}.image`)}
               />
             </a>
-            {g.caption && <figcaption {...editable(doc, `gallery.${i}.caption`)}>{g.caption}</figcaption>}
+            {(g.caption || EDIT) && (
+              <figcaption {...editable(doc, `gallery.${i}.caption`, { placeholder: 'Add a caption', hideEmpty: true })}>{g.caption}</figcaption>
+            )}
           </figure>
         ))}
       </section>
+    )}
+
+    {EDIT && doc && d.neverPublished && (
+      <p class="edit-only edit-discard">
+        <button type="button" data-discard-project={doc}>Discard this draft project</button>
+      </p>
     )}
 
     <nav class="next" aria-label="Next project">
