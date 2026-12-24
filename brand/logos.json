@@ -1,0 +1,343 @@
+{
+  "logos": [
+    {
+      "order": 1,
+      "slug": "title-block",
+      "name": "Title Block",
+      "family": "Title block",
+      "basedOn": null,
+      "description": "Her full name over two lines with the R, A and W in bold colour, a solid colour bar, then her role in wide-spaced capitals. Set like the title block on a drawing set.",
+      "file": "logos/title-block.svg",
+      "displayWidth": 300
+    },
+    {
+      "order": 2,
+      "slug": "title-block-classic",
+      "name": "Title Block Classic",
+      "family": "Title block",
+      "basedOn": "title-block",
+      "description": "The same layout in a lighter weight, with coloured initials and a hairline rule.",
+      "file": "logos/title-block-classic.svg",
+      "displayWidth": 300
+    },
+    {
+      "order": 3,
+      "slug": "title-block-monochrome",
+      "name": "Title Block Monochrome",
+      "family": "Title block",
+      "basedOn": "title-block",
+      "description": "No colour at all: R, A and W stand out by weight alone, so it prints in plain black.",
+      "file": "logos/title-block-monochrome.svg",
+      "displayWidth": 300
+    },
+    {
+      "order": 4,
+      "slug": "marked-initials",
+      "name": "Marked Initials",
+      "family": "Title block",
+      "basedOn": "title-block",
+      "description": "Every letter the same weight, with a short bar of colour under R, A and W, like letters marked up on a drawing.",
+      "file": "logos/marked-initials.svg",
+      "displayWidth": 300
+    },
+    {
+      "order": 5,
+      "slug": "marked-initials-fine",
+      "name": "Marked Initials Fine",
+      "family": "Title block",
+      "basedOn": "marked-initials",
+      "description": "A lighter version with thin marks under the initials. The quietest of the set.",
+      "file": "logos/marked-initials-fine.svg",
+      "displayWidth": 300
+    },
+    {
+      "order": 6,
+      "slug": "colour-bar",
+      "name": "Colour Bar",
+      "family": "Title block",
+      "basedOn": "title-block",
+      "description": "Rachel / Ann / Whitney stacked beside a bar of colour, so the bold initials read RAW down the bar.",
+      "file": "logos/colour-bar.svg",
+      "displayWidth": 230
+    },
+    {
+      "order": 7,
+      "slug": "stacked",
+      "name": "Stacked",
+      "family": "Title block",
+      "basedOn": "colour-bar",
+      "description": "A lighter stacked version on a thin vertical rule.",
+      "file": "logos/stacked.svg",
+      "displayWidth": 220
+    },
+    {
+      "order": 8,
+      "slug": "acrostic",
+      "name": "Acrostic",
+      "family": "Title block",
+      "basedOn": "colour-bar",
+      "description": "Large bold R, A and W in a column on a thin construction line, with the rest of each name running off to the right.",
+      "file": "logos/acrostic.svg",
+      "displayWidth": 250
+    },
+    {
+      "order": 9,
+      "slug": "initial-tiles",
+      "name": "Initial Tiles",
+      "family": "Title block",
+      "basedOn": "colour-bar",
+      "description": "R, A and W in solid squares of colour, with the rest of each name running off them.",
+      "file": "logos/initial-tiles.svg",
+      "displayWidth": 230
+    },
+    {
+      "order": 10,
+      "slug": "grid-bubbles",
+      "name": "Grid Bubbles",
+      "family": "Title block",
+      "basedOn": null,
+      "description": "R, A and W in outlined circles, like the column-grid markers on a plan, joined by a dashed grid line, with her name and role beside them.",
+      "file": "logos/grid-bubbles.svg",
+      "displayWidth": 300
+    },
+    {
+      "order": 11,
+      "slug": "grid-bubbles-fine",
+      "name": "Grid Bubbles Fine",
+      "family": "Title block",
+      "basedOn": "grid-bubbles",
+      "description": "A lighter version with hairline circles and a thin grid line.",
+      "file": "logos/grid-bubbles-fine.svg",
+      "displayWidth": 330
+    },
+    {
+      "order": 12,
+      "slug": "single-line",
+      "name": "Single Line",
+      "family": "Title block",
+      "basedOn": "title-block",
+      "description": "Her name on one line with coloured initials and a hairline rule, for a slim header.",
+      "file": "logos/single-line.svg",
+      "displayWidth": 390
+    },
+    {
+      "order": 13,
+      "slug": "sheet-title-block",
+      "name": "Sheet Title Block",
+      "family": "Title block",
+      "basedOn": "title-block",
+      "description": "A ruled box like the corner of a drawing sheet, with her name, her role and a solid cell for the drawing number RAW-01.",
+      "file": "logos/sheet-title-block.svg",
+      "displayWidth": 320
+    },
+    {
+      "order": 14,
+      "slug": "sheet-title-block-fine",
+      "name": "Sheet Title Block Fine",
+      "family": "Title block",
+      "basedOn": "sheet-title-block",
+      "description": "A lighter sheet title block with thin rules.",
+      "file": "logos/sheet-title-block-fine.svg",
+      "displayWidth": 320
+    },
+    {
+      "order": 15,
+      "slug": "ligature",
+      "name": "Ligature",
+      "family": "Ligature",
+      "basedOn": null,
+      "description": "RAW in heavy, even strokes with flat-cut ends. The A and W share a stroke; only the A's crossbar is in colour.",
+      "file": "logos/ligature.svg",
+      "displayWidth": 270
+    },
+    {
+      "order": 16,
+      "slug": "gable",
+      "name": "Gable",
+      "family": "Ligature",
+      "basedOn": "ligature",
+      "description": "The inside of the A is a solid triangle of colour, like a gable roof.",
+      "file": "logos/gable.svg",
+      "displayWidth": 270
+    },
+    {
+      "order": 17,
+      "slug": "shared-stroke",
+      "name": "Shared Stroke",
+      "family": "Ligature",
+      "basedOn": "ligature",
+      "description": "The stroke the A and W share is in colour, showing where the two letters overlap.",
+      "file": "logos/shared-stroke.svg",
+      "displayWidth": 270
+    },
+    {
+      "order": 18,
+      "slug": "coloured-a",
+      "name": "Coloured A",
+      "family": "Ligature",
+      "basedOn": "ligature",
+      "description": "The R and W in ink, with the whole A in colour on top, locking into the W.",
+      "file": "logos/coloured-a.svg",
+      "displayWidth": 270
+    },
+    {
+      "order": 19,
+      "slug": "two-tone-overlap",
+      "name": "Two-Tone Overlap",
+      "family": "Ligature",
+      "basedOn": "coloured-a",
+      "description": "Three separate letters overlapping, with the A in colour, so the crossings show.",
+      "file": "logos/two-tone-overlap.svg",
+      "displayWidth": 200,
+      "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
+    },
+    {
+      "order": 20,
+      "slug": "continuous-line",
+      "name": "Continuous Line",
+      "family": "Ligature",
+      "basedOn": "ligature",
+      "description": "The R's leg lands where the A begins, so R, A and W are one unbroken line.",
+      "file": "logos/continuous-line.svg",
+      "displayWidth": 250
+    },
+    {
+      "order": 21,
+      "slug": "continuous-line-fine",
+      "name": "Continuous Line Fine",
+      "family": "Ligature",
+      "basedOn": "continuous-line",
+      "description": "A thinner continuous-line version, like a single pen stroke.",
+      "file": "logos/continuous-line-fine.svg",
+      "displayWidth": 230,
+      "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
+    },
+    {
+      "order": 22,
+      "slug": "interlock",
+      "name": "Interlock",
+      "family": "Ligature",
+      "basedOn": "ligature",
+      "description": "The A slides into the R, so the R's leg crosses the A.",
+      "file": "logos/interlock.svg",
+      "displayWidth": 210,
+      "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
+    },
+    {
+      "order": 23,
+      "slug": "thick-and-thin",
+      "name": "Thick and Thin",
+      "family": "Ligature",
+      "basedOn": "ligature",
+      "description": "Heavy and hairline strokes alternate, like the line weights in a drawing set.",
+      "file": "logos/thick-and-thin.svg",
+      "displayWidth": 270
+    },
+    {
+      "order": 24,
+      "slug": "ligature-fine",
+      "name": "Ligature Fine",
+      "family": "Ligature",
+      "basedOn": "ligature",
+      "description": "The ligature in thin strokes, all in one colour.",
+      "file": "logos/ligature-fine.svg",
+      "displayWidth": 250,
+      "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
+    },
+    {
+      "order": 25,
+      "slug": "ligature-fine-accent",
+      "name": "Ligature Fine Accent",
+      "family": "Ligature",
+      "basedOn": "ligature-fine",
+      "description": "The thin ligature with the A's crossbar in colour.",
+      "file": "logos/ligature-fine-accent.svg",
+      "displayWidth": 250,
+      "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
+    },
+    {
+      "order": 26,
+      "slug": "header-lockup",
+      "name": "Header Lockup",
+      "family": "Ligature",
+      "basedOn": "ligature",
+      "description": "The mark, a rule in colour, then her name and role: the shape for the site's header band.",
+      "file": "logos/header-lockup.svg",
+      "displayWidth": 320
+    },
+    {
+      "order": 27,
+      "slug": "header-lockup-fine",
+      "name": "Header Lockup Fine",
+      "family": "Ligature",
+      "basedOn": "header-lockup",
+      "description": "A lighter header lockup with the thin mark.",
+      "file": "logos/header-lockup-fine.svg",
+      "displayWidth": 340,
+      "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
+    },
+    {
+      "order": 28,
+      "slug": "seal",
+      "name": "Seal",
+      "family": "Ligature",
+      "basedOn": "ligature",
+      "description": "The mark inside a ring with her name and role set around it. For a stamp, a portfolio cover or an avatar.",
+      "file": "logos/seal.svg",
+      "displayWidth": 170
+    },
+    {
+      "order": 29,
+      "slug": "seal-fine",
+      "name": "Seal Fine",
+      "family": "Ligature",
+      "basedOn": "seal",
+      "description": "A lighter seal with hairline rings.",
+      "file": "logos/seal-fine.svg",
+      "displayWidth": 170,
+      "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
+    },
+    {
+      "order": 30,
+      "slug": "tile",
+      "name": "Tile",
+      "family": "Ligature",
+      "basedOn": "ligature",
+      "description": "The mark knocked out of a solid square of colour, for a profile picture or a browser tab icon.",
+      "file": "logos/tile.svg",
+      "displayWidth": 150
+    },
+    {
+      "order": 31,
+      "slug": "drafting-stamp",
+      "name": "Drafting Stamp",
+      "family": "Monogram",
+      "basedOn": null,
+      "description": "RAW in drafted strokes on construction lines, framed like an architect's stamp.",
+      "file": "logos/drafting-stamp.svg",
+      "displayWidth": 170,
+      "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
+    },
+    {
+      "order": 32,
+      "slug": "floor-plan",
+      "name": "Floor Plan",
+      "family": "Monogram",
+      "basedOn": null,
+      "description": "RAW drawn as walls in a floor plan, with a door swinging open in the A.",
+      "file": "logos/floor-plan.svg",
+      "displayWidth": 290,
+      "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
+    },
+    {
+      "order": 33,
+      "slug": "scale-bar",
+      "name": "Scale Bar",
+      "family": "Monogram",
+      "basedOn": null,
+      "description": "RAW in wide, light capitals over an architectural scale bar, with her name as a drawing label.",
+      "file": "logos/scale-bar.svg",
+      "displayWidth": 260
+    }
+  ]
+}

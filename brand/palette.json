@@ -1,0 +1,231 @@
+{
+  "note": "Each colour has a version for light backgrounds and a lighter one, with the same hue, for dark backgrounds. 'strength' (0.3 to 1) scales a colour's saturation in the OKLCH colour space without changing its hue or lightness; 1 is the colour as listed. Pastels are light, so on white they are used as fills and backgrounds with dark text on top, rather than for thin lines or text.",
+  "defaultStrength": 0.8,
+  "colours": [
+    {
+      "slug": "clean",
+      "name": "Clean",
+      "light": "#6e7378",
+      "dark": "#c3c7cc",
+      "description": "Graphite and silver with black and white: no brand colour.",
+      "group": "neutral"
+    },
+    {
+      "slug": "oxblood",
+      "name": "Oxblood",
+      "light": "#7b1e2b",
+      "dark": "#c43a4c",
+      "group": "colour"
+    },
+    {
+      "slug": "dusty-rose",
+      "name": "Dusty rose",
+      "light": "#95606a",
+      "dark": "#cf98a2",
+      "group": "colour"
+    },
+    {
+      "slug": "mauve",
+      "name": "Mauve",
+      "light": "#7a6275",
+      "dark": "#b89db2",
+      "group": "colour"
+    },
+    {
+      "slug": "plum",
+      "name": "Plum",
+      "light": "#5e2d52",
+      "dark": "#b8679f",
+      "group": "colour"
+    },
+    {
+      "slug": "taupe",
+      "name": "Taupe",
+      "light": "#7f6f62",
+      "dark": "#bba999",
+      "group": "colour"
+    },
+    {
+      "slug": "stone",
+      "name": "Stone",
+      "light": "#857d6e",
+      "dark": "#c0b8a8",
+      "group": "colour"
+    },
+    {
+      "slug": "bronze",
+      "name": "Bronze",
+      "light": "#8a6a3b",
+      "dark": "#caa060",
+      "group": "colour"
+    },
+    {
+      "slug": "ochre",
+      "name": "Ochre",
+      "light": "#c58a12",
+      "dark": "#e9a826",
+      "group": "colour"
+    },
+    {
+      "slug": "mustard",
+      "name": "Mustard",
+      "light": "#a88416",
+      "dark": "#d8b343",
+      "group": "colour"
+    },
+    {
+      "slug": "saffron",
+      "name": "Saffron",
+      "light": "#c99a0a",
+      "dark": "#f0c13a",
+      "group": "colour"
+    },
+    {
+      "slug": "brass",
+      "name": "Brass",
+      "light": "#9a8540",
+      "dark": "#cdb86e",
+      "group": "colour"
+    },
+    {
+      "slug": "straw",
+      "name": "Straw",
+      "light": "#a8955a",
+      "dark": "#d6c58e",
+      "group": "colour"
+    },
+    {
+      "slug": "olive",
+      "name": "Olive",
+      "light": "#6b6b2a",
+      "dark": "#b8b64c",
+      "group": "colour"
+    },
+    {
+      "slug": "lichen",
+      "name": "Lichen",
+      "light": "#6f7d5c",
+      "dark": "#a9b894",
+      "group": "colour"
+    },
+    {
+      "slug": "sage",
+      "name": "Sage",
+      "light": "#5b7a5e",
+      "dark": "#9cc39f",
+      "group": "colour"
+    },
+    {
+      "slug": "forest",
+      "name": "Forest",
+      "light": "#1d6a44",
+      "dark": "#3fbf7a",
+      "group": "colour"
+    },
+    {
+      "slug": "spruce",
+      "name": "Spruce",
+      "light": "#2a5a4c",
+      "dark": "#5fb39a",
+      "group": "colour"
+    },
+    {
+      "slug": "teal",
+      "name": "Teal",
+      "light": "#0a7c76",
+      "dark": "#2fc2b5",
+      "group": "colour"
+    },
+    {
+      "slug": "petrol",
+      "name": "Petrol",
+      "light": "#1e5566",
+      "dark": "#4fa6bd",
+      "group": "colour"
+    },
+    {
+      "slug": "fog-blue",
+      "name": "Fog blue",
+      "light": "#5f7488",
+      "dark": "#a3b6c8",
+      "group": "colour"
+    },
+    {
+      "slug": "slate",
+      "name": "Slate",
+      "light": "#3f5f7a",
+      "dark": "#8fb0cc",
+      "group": "colour"
+    },
+    {
+      "slug": "dusk-blue",
+      "name": "Dusk blue",
+      "light": "#3b4a7a",
+      "dark": "#8c9bd6",
+      "group": "colour"
+    },
+    {
+      "slug": "blush",
+      "name": "Blush",
+      "light": "#eeb4bd",
+      "dark": "#f5c6cd",
+      "group": "pastel"
+    },
+    {
+      "slug": "peach",
+      "name": "Peach",
+      "light": "#f2c4a0",
+      "dark": "#f7d4b7",
+      "group": "pastel"
+    },
+    {
+      "slug": "butter",
+      "name": "Butter",
+      "light": "#efdc95",
+      "dark": "#f5e7b1",
+      "group": "pastel"
+    },
+    {
+      "slug": "mint",
+      "name": "Mint",
+      "light": "#b3dcc3",
+      "dark": "#c6e8d5",
+      "group": "pastel"
+    },
+    {
+      "slug": "seafoam",
+      "name": "Seafoam",
+      "light": "#a6d6cd",
+      "dark": "#bce3dc",
+      "group": "pastel"
+    },
+    {
+      "slug": "powder-blue",
+      "name": "Powder blue",
+      "light": "#b1cbe6",
+      "dark": "#c6daee",
+      "group": "pastel"
+    },
+    {
+      "slug": "periwinkle",
+      "name": "Periwinkle",
+      "light": "#bcc0ee",
+      "dark": "#cdd0f4",
+      "group": "pastel"
+    },
+    {
+      "slug": "lavender",
+      "name": "Lavender",
+      "light": "#cab4e4",
+      "dark": "#d9c9ed",
+      "group": "pastel"
+    },
+    {
+      "slug": "lilac",
+      "name": "Lilac",
+      "light": "#e0bcdf",
+      "dark": "#eacdea",
+      "group": "pastel"
+    }
+  ]
+}
