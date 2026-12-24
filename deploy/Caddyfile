@@ -1,0 +1,40 @@
+# HTTPS for everything served from the nucbox, reachable over Tailscale only.
+#
+# One wildcard certificate covers every subdomain, so new sites need no certificate work and their
+# names never appear in public certificate logs. Let's Encrypt checks we own the domain through a
+# temporary DNS record (made with a Cloudflare token that can only edit this domain's DNS), because
+# it can't reach the nucbox itself.
+#
+# To add a site: add a DNS record <name>.rachelannwhitney.com → the Tailscale IP (DNS only), then a
+# matching @name/handle pair below, then: sudo docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+*.{$DOMAIN} {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+		# Check the temporary record via Cloudflare's resolver, not the home router's.
+		resolvers 1.1.1.1
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	@edit host edit.{$DOMAIN}
+	handle @edit {
+		reverse_proxy editor:4321
+	}
+
+	@cms host cms.{$DOMAIN}
+	handle @cms {
+		reverse_proxy cms:3000
+	}
+
+	# Any other name: hang up without answering.
+	handle {
+		abort
+	}
+}

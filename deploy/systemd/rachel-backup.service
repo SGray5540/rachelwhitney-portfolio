@@ -1,0 +1,10 @@
+# Runs deploy/backup.sh once. Started by rachel-backup.timer.
+# Install: see deploy/README.md ("Backups").
+[Unit]
+Description=Back up Rachel's CMS database and photos
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/srv/rachel/app/deploy/backup.sh

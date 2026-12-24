@@ -39,3 +39,6 @@ yarn-error.log*
 
 # Images and data downloaded from the CMS during a build
 .cms-cache/
+
+# The edit server's own build (Docker image only)
+dist-edit/

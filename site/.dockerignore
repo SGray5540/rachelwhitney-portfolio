@@ -1,0 +1,15 @@
+# Keep the build context small, and keep anything secret or local out of the image.
+node_modules
+dist
+dist-edit
+.astro
+.cms-cache
+.wrangler
+.env
+.env.*
+*.pem
+*.key
+npm-debug.log*
+.DS_Store
+Dockerfile
+.dockerignore

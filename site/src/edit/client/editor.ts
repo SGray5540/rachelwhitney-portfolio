@@ -15,16 +15,35 @@ const setStatus = (text: string, state: State) => {
 };
 
 // ─── Unpublished changes ───────────────────────────────────────────────────────────────
+type SiteState = { state: 'idle' | 'running' | 'done' | 'failed'; error?: string };
 let pendingCount = 0;
+let site: SiteState | undefined; // only on the nucbox, where Publish also updates the live site
+let siteTimer = 0;
+
 async function refreshStatus(quiet = false) {
   const res = await fetch('/edit-api/status').catch(() => null);
   if (!res?.ok) return;
-  const { count } = (await res.json()) as { count: number };
-  pendingCount = count;
-  publishBtn.disabled = count === 0;
-  publishBtn.textContent = count ? `Publish ${count}` : 'Publish';
+  const body = (await res.json()) as { count: number; site?: SiteState };
+  const before = site?.state;
+  pendingCount = body.count;
+  site = body.site;
+  const retry = !pendingCount && site?.state === 'failed';
+  publishBtn.disabled = (!pendingCount && !retry) || site?.state === 'running';
+  publishBtn.textContent = pendingCount ? `Publish ${pendingCount}` : retry ? 'Try again' : 'Publish';
+
+  // While the live site is updating, check back every few seconds and say how it went.
+  clearTimeout(siteTimer);
+  if (site?.state === 'running') {
+    setStatus('Updating the live site… (about a minute)', 'saving');
+    siteTimer = window.setTimeout(() => refreshStatus(true), 4000);
+    return;
+  }
+  if (before === 'running' && site?.state === 'done') return setStatus('The live site is up to date', 'saved');
+  if (site?.state === 'failed' && (before === 'running' || !quiet)) {
+    return setStatus('The live site couldn’t be updated. Your changes are safe; try again.', 'error');
+  }
   if (!quiet) {
-    setStatus(count ? `${count} ${count === 1 ? 'page has' : 'pages have'} unpublished changes` : 'Everything is published', count ? 'pending' : 'idle');
+    setStatus(pendingCount ? `${pendingCount} ${pendingCount === 1 ? 'page has' : 'pages have'} unpublished changes` : 'Everything is published', pendingCount ? 'pending' : 'idle');
   }
 }
 
@@ -165,14 +184,17 @@ previewBtn.addEventListener('click', () => {
 });
 
 publishBtn.addEventListener('click', async () => {
-  if (!pendingCount) return;
-  if (!confirm(`Publish your changes? ${pendingCount} ${pendingCount === 1 ? 'page' : 'pages'} will be updated.`)) return;
+  const retry = !pendingCount && site?.state === 'failed';
+  if (!pendingCount && !retry) return;
+  if (retry && site?.error) console.warn('Last live-site update failed:', site.error);
+  if (!retry && !confirm(`Publish your changes? ${pendingCount} ${pendingCount === 1 ? 'page' : 'pages'} will be updated.`)) return;
   publishBtn.disabled = true;
   setStatus('Publishing…', 'saving');
   const res = await fetch('/edit-api/publish', { method: 'POST' }).catch(() => null);
   const body = res ? await res.json().catch(() => ({})) : {};
   if (res?.ok) {
-    setStatus('Published. The live site updates on its next build.', 'saved');
+    // On the nucbox the live site now rebuilds (refreshStatus follows it); elsewhere it doesn't.
+    setStatus('Published.', 'saved');
     refreshStatus(true);
   } else {
     // Usually something still empty that the live site needs; say exactly what.
