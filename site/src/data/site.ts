@@ -56,8 +56,12 @@ export const art = {
   ],
 } as const;
 
-/** Whether to build and link the Art page: when published, or always while developing locally. */
-export const showArt = art.visible || import.meta.env.DEV;
+/**
+ * Whether to build and link the Art page: when published, or always while developing locally.
+ * `import.meta.env` only exists inside Astro; the CMS import script also reads this file,
+ * so the `?.` keeps it from crashing there.
+ */
+export const showArt = art.visible || import.meta.env?.DEV === true;
 
 export const about = [
   'This architectural portfolio presents a collection of work that represents who I am as a student and designer.',
