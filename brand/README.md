@@ -9,6 +9,11 @@ or use them as ideas for a logo she draws herself.
   groups similar logos together, with the two main families first.
 - `palette.json`: the colour options. Each has a colour for light backgrounds and a lighter one,
   with the same hue, for dark backgrounds.
+- `defaults.json`: the logo, colour and strength the site uses until Rachel picks her own in the CMS.
+
+The CMS keeps a copy of these files (`cms/src/brand/catalog.ts`), because its Docker image is built
+from `cms/` alone. After changing anything here, run `npm run brand:sync` in `cms/`. A CMS test
+fails if the copy is out of date.
 
 ## Colour strength
 

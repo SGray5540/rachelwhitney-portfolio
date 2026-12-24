@@ -1,12 +1,13 @@
 /**
  * One-time import of the current site content into the CMS:
- * projects (site/src/content/work/*.md), their images, and the settings, bio
- * and résumé from site/src/data/site.ts.
+ * projects (site/src/content/work/*.md), their images, the settings, bio
+ * and résumé from site/src/data/site.ts, and the logo catalog from brand/.
  *
  * Run from cms/ with the dev database up:   npm run import:site
  *
  * Safe to re-run: projects whose slug already exists and images whose filename
  * already exists are skipped. Globals are only filled in while they're empty.
+ * Catalog logos are added if missing, and their SVG refreshed if brand/ changed.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -17,7 +18,10 @@ import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richt
 import { getPayload } from 'payload'
 import { parse as parseYaml } from 'yaml'
 
-import { about, future, resume, site, skills } from '../../site/src/data/site'
+import { about, art, future, resume, site, skills } from '../../site/src/data/site'
+import { catalog } from '../src/brand/catalog'
+import { sanitizeSvg } from '../src/lib/svg'
+import type { SiteSetting } from '../src/payload-types'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const SITE = path.resolve(dirname, '../../site')
@@ -68,7 +72,11 @@ async function upload(relativePath: string, alt: string, focal?: string): Promis
   const name = path.basename(file)
   if (mediaCache.has(name)) return mediaCache.get(name)!
 
-  const existing = await payload.find({ collection: 'media', where: { filename: { equals: name } }, limit: 1 })
+  const existing = await payload.find({
+    collection: 'media',
+    where: { filename: { equals: name } },
+    limit: 1,
+  })
   if (existing.docs[0]) {
     mediaCache.set(name, existing.docs[0].id)
     return existing.docs[0].id
@@ -88,17 +96,29 @@ function readProject(file: string): { data: Frontmatter; body: string; slug: str
   const raw = fs.readFileSync(file, 'utf8')
   const match = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/)
   if (!match) throw new Error(`No frontmatter in ${file}`)
-  return { data: parseYaml(match[1]) as Frontmatter, body: match[2].trim(), slug: path.basename(file, '.md') }
+  return {
+    data: parseYaml(match[1]) as Frontmatter,
+    body: match[2].trim(),
+    slug: path.basename(file, '.md'),
+  }
 }
 
 // ── Projects ────────────────────────────────────────────────────────────────
 console.log('Projects')
 const projectIds = new Map<string, number>()
 
-for (const file of fs.readdirSync(WORK_DIR).filter((f) => f.endsWith('.md')).sort()) {
+for (const file of fs
+  .readdirSync(WORK_DIR)
+  .filter((f) => f.endsWith('.md'))
+  .sort()) {
   const { data: fm, body, slug } = readProject(path.join(WORK_DIR, file))
 
-  const existing = await payload.find({ collection: 'projects', where: { slug: { equals: slug } }, limit: 1, draft: true })
+  const existing = await payload.find({
+    collection: 'projects',
+    where: { slug: { equals: slug } },
+    limit: 1,
+    draft: true,
+  })
   if (existing.docs[0]) {
     console.log(`  skip   ${slug} (already imported)`)
     projectIds.set(slug, existing.docs[0].id)
@@ -109,7 +129,11 @@ for (const file of fs.readdirSync(WORK_DIR).filter((f) => f.endsWith('.md')).sor
   const feature = fm.feature ? await upload(fm.feature, fm.featureAlt ?? fm.title) : undefined
   const gallery = []
   for (const item of fm.gallery ?? []) {
-    gallery.push({ image: await upload(item.image, item.alt), caption: item.caption, span: item.span ?? 'full' })
+    gallery.push({
+      image: await upload(item.image, item.alt),
+      caption: item.caption,
+      span: item.span ?? 'full',
+    })
   }
 
   const status = fm.draft ? 'draft' : 'published'
@@ -143,6 +167,49 @@ for (const file of fs.readdirSync(WORK_DIR).filter((f) => f.endsWith('.md')).sor
   console.log(`  added  ${slug} (${status})`)
 }
 
+// ── Logos (the catalog from brand/) ─────────────────────────────────────────
+console.log('Logos')
+const logoIds = new Map<string, number>()
+for (const logo of catalog.logos) {
+  const data = {
+    name: logo.name,
+    slug: logo.slug,
+    svg: logo.svg,
+    description: logo.description,
+    family: logo.family,
+    order: logo.order,
+    source: 'catalog' as const,
+  }
+  const existing = await payload.find({
+    collection: 'logos',
+    where: { slug: { equals: logo.slug } },
+    limit: 1,
+  })
+  const doc = existing.docs[0]
+  if (!doc) {
+    logoIds.set(logo.slug, (await payload.create({ collection: 'logos', data })).id)
+    console.log(`  added  ${logo.slug}`)
+  } else {
+    logoIds.set(logo.slug, doc.id)
+    // Keep catalog logos in step with brand/, but never touch ones edited or added in the CMS.
+    // (Compare the cleaned SVG: that's the form the CMS stores.)
+    if (
+      doc.source === 'catalog' &&
+      (doc.svg !== sanitizeSvg(logo.svg) || doc.description !== logo.description)
+    ) {
+      await payload.update({ collection: 'logos', id: doc.id, data })
+      console.log(`  update ${logo.slug}`)
+    }
+  }
+}
+// Second pass: "based on" links need both logos to exist first.
+for (const logo of catalog.logos) {
+  const basedOn = logo.basedOn ? logoIds.get(logo.basedOn) : undefined
+  if (basedOn)
+    await payload.update({ collection: 'logos', id: logoIds.get(logo.slug)!, data: { basedOn } })
+}
+console.log(`  ${catalog.logos.length} catalog logos ready`)
+
 // ── Globals (only while still empty) ───────────────────────────────────────
 console.log('Pages and settings')
 
@@ -164,6 +231,23 @@ if (!settings.name) {
   })
   console.log('  added  site settings')
 } else console.log('  skip   site settings (already filled in)')
+
+// Brand: the logo and colour the live site uses today (brand/defaults.json).
+const brandSettings = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+if (!brandSettings.logo) {
+  await payload.updateGlobal({
+    slug: 'site-settings',
+    data: {
+      logo: logoIds.get(catalog.defaults.logo),
+      colour: catalog.defaults.colour as SiteSetting['colour'],
+      strength: catalog.defaults.strength,
+      showArt: art.visible,
+    },
+  })
+  console.log(
+    `  added  brand (${catalog.defaults.logo}, ${catalog.defaults.colour} at ${catalog.defaults.strength})`,
+  )
+} else console.log('  skip   brand (already chosen)')
 
 const home = await payload.findGlobal({ slug: 'home-page' })
 if (!home.hero?.tagline) {
@@ -204,7 +288,12 @@ if (!resumePage.sections?.length) {
     data: {
       sections: resume.map((s) => ({
         heading: s.heading,
-        entries: s.entries.map((e) => ({ title: e.title, role: e.role, dates: e.dates, detail: e.detail.join('\n') })),
+        entries: s.entries.map((e) => ({
+          title: e.title,
+          role: e.role,
+          dates: e.dates,
+          detail: e.detail.join('\n'),
+        })),
       })),
       skills: skills.map((s) => ({ label: s.label, items: s.items })),
     },

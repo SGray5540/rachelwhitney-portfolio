@@ -22,7 +22,8 @@ Generate the values for `.env` with `openssl rand -base64 32`, and use the same 
 `POSTGRES_PASSWORD` and inside `DATABASE_URL`. If it contains `/`, `+` or `=`, use
 `openssl rand -hex 24` instead so it's safe inside a URL.
 
-**Import the current site content** (projects, images, bio, résumé, settings):
+**Import the current site content** (projects, images, bio, résumé, settings, and the logo
+catalog with the brand the site uses today):
 
 ```bash
 npm run import:site           # safe to re-run: skips anything already imported
@@ -36,7 +37,11 @@ volume until you delete the volume.
 | What | Where |
 |---|---|
 | Project pages | `src/collections/Projects.ts` |
-| Images and files | `src/collections/Media.ts` (strips GPS/camera metadata on upload) |
+| Images and files | `src/collections/Media.ts` (strips GPS/camera metadata on upload; no SVGs) |
+| Logos to choose from | `src/collections/Logos.ts` (SVG code, cleaned on save by `src/lib/svg.ts`) |
+| Brand: logo, accent colour, strength | Site settings → Brand (`src/globals/SiteSettings.ts`, maths in `src/lib/color.ts`) |
+| Copy of `brand/` (logo catalog, palette, defaults) | `src/brand/catalog.ts`: generated, refresh with `npm run brand:sync` |
+| Admin previews (logo, brand) | `src/components/` |
 | Editor accounts | `src/collections/Users.ts` |
 | Home, About, Résumé pages | `src/globals/` |
 | Home page sections Rachel can add and reorder | `src/blocks/index.ts` |
@@ -45,7 +50,18 @@ volume until you delete the volume.
 | Generated types (don't edit) | `src/payload-types.ts`: regenerate with `npm run generate:types` |
 
 After changing fields, run `npm run generate:types` and, if you added custom admin components,
-`npm run generate:importmap`.
+`npm run generate:importmap`. Then create a migration so the production database changes too:
+
+```bash
+npm run payload migrate:create <short-description>
+```
+
+It may ask whether a new column is "created or renamed from" an old one; pick **create** unless
+you really renamed a field (renaming keeps the data). The CMS applies new migrations on startup.
+
+**The site reads one value for the brand.** `GET /api/globals/site-settings` includes a computed
+`brand` field: the logo's SVG and the two final accent colours (`light` for white backgrounds,
+`dark` for the charcoal band), with every fallback already applied.
 
 ## Checks
 
@@ -53,7 +69,7 @@ After changing fields, run `npm run generate:types` and, if you added custom adm
 npm run lint
 npm run typecheck
 npm test                      # unit tests, no database needed
-npm run test:int              # access rules and metadata stripping, needs `npm run db:up`
+npm run test:int              # access rules, SVG cleaning, metadata stripping; needs `npm run db:up`
 ```
 
 CI runs all of these on every pull request, plus the import script and a Docker image build.

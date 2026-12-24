@@ -203,6 +203,16 @@
     },
     {
       "order": 21,
+      "slug": "continuous-shared-stroke",
+      "name": "Continuous Shared Stroke",
+      "family": "Ligature",
+      "basedOn": "continuous-line",
+      "description": "Continuous Line's single stroke, with the diagonal the A and W share in colour (as in Shared Stroke). The site's current logo.",
+      "file": "logos/continuous-shared-stroke.svg",
+      "displayWidth": 250
+    },
+    {
+      "order": 22,
       "slug": "continuous-line-fine",
       "name": "Continuous Line Fine",
       "family": "Ligature",
@@ -213,7 +223,7 @@
       "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
     },
     {
-      "order": 22,
+      "order": 23,
       "slug": "interlock",
       "name": "Interlock",
       "family": "Ligature",
@@ -224,7 +234,7 @@
       "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
     },
     {
-      "order": 23,
+      "order": 24,
       "slug": "thick-and-thin",
       "name": "Thick and Thin",
       "family": "Ligature",
@@ -234,7 +244,7 @@
       "displayWidth": 270
     },
     {
-      "order": 24,
+      "order": 25,
       "slug": "ligature-fine",
       "name": "Ligature Fine",
       "family": "Ligature",
@@ -245,7 +255,7 @@
       "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
     },
     {
-      "order": 25,
+      "order": 26,
       "slug": "ligature-fine-accent",
       "name": "Ligature Fine Accent",
       "family": "Ligature",
@@ -256,7 +266,7 @@
       "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
     },
     {
-      "order": 26,
+      "order": 27,
       "slug": "header-lockup",
       "name": "Header Lockup",
       "family": "Ligature",
@@ -266,7 +276,7 @@
       "displayWidth": 320
     },
     {
-      "order": 27,
+      "order": 28,
       "slug": "header-lockup-fine",
       "name": "Header Lockup Fine",
       "family": "Ligature",
@@ -277,7 +287,7 @@
       "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
     },
     {
-      "order": 28,
+      "order": 29,
       "slug": "seal",
       "name": "Seal",
       "family": "Ligature",
@@ -287,7 +297,7 @@
       "displayWidth": 170
     },
     {
-      "order": 29,
+      "order": 30,
       "slug": "seal-fine",
       "name": "Seal Fine",
       "family": "Ligature",
@@ -298,7 +308,7 @@
       "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
     },
     {
-      "order": 30,
+      "order": 31,
       "slug": "tile",
       "name": "Tile",
       "family": "Ligature",
@@ -308,7 +318,7 @@
       "displayWidth": 150
     },
     {
-      "order": 31,
+      "order": 32,
       "slug": "drafting-stamp",
       "name": "Drafting Stamp",
       "family": "Monogram",
@@ -319,7 +329,7 @@
       "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
     },
     {
-      "order": 32,
+      "order": 33,
       "slug": "floor-plan",
       "name": "Floor Plan",
       "family": "Monogram",
@@ -330,7 +340,7 @@
       "note": "Drawn with the first-round R, whose leg reaches slightly past the bowl. Fix that before using it as-is."
     },
     {
-      "order": 33,
+      "order": 34,
       "slug": "scale-bar",
       "name": "Scale Bar",
       "family": "Monogram",
