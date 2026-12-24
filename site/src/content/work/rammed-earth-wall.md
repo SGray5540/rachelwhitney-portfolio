@@ -6,8 +6,9 @@ order: 10
 term: Spring 2025
 studio: Studio Danny Wills
 summary: A full-scale rammed earth wall built almost entirely from salvaged and upcycled materials.
-strip: ../../assets/work/rammed-earth-strip.jpg
-stripAlt: Close-up of the finished wall, with carved plywood facade, tile band and compacted earth.
+strip: ../../assets/work/rammed-earth-wall.jpg
+stripAlt: The finished wall on a pallet, with two carved plywood panels framing an opening above layers of compacted earth and a concrete base.
+cardFocus: 45% 50%
 feature: ../../assets/work/rammed-earth-sketch.jpg
 featureAlt: Watercolor sketch of the wall assembly.
 designers: [Rachel Whitney, Mila Vaish, Ximena Gomez, Jaz Stutz]

@@ -61,34 +61,65 @@ const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
       </a>
     </div>
 
-    <!-- Hovering a row in the index swaps the featured image. -->
-    <div class="hero-media">
-      {
-        work.map((entry, i) => (
-          <figure class:list={['slide', { active: i === 0 }]} data-slide={i} aria-hidden={i === 0 ? undefined : 'true'}>
-            <Image
-              src={entry.data.strip}
-              alt={i === 0 ? entry.data.stripAlt : ''}
-              widths={[700, 1000, 1300]}
-              sizes="(min-width: 60rem) 55vw, 100vw"
-              loading={i === 0 ? 'eager' : 'lazy'}
-              fetchpriority={i === 0 ? 'high' : undefined}
-              style={`object-position: ${entry.data.cardFocus}`}
-            />
-            <figcaption>
-              <span class="num">{pad(i + 1)}</span> {entry.data.title}
-            </figcaption>
-          </figure>
-        ))
-      }
+    <!--
+      Featured images: they advance on their own; clicking the image (or the arrows)
+      steps through them; hovering a row in the index jumps to that project.
+    -->
+    <div class="hero-media" data-hero-media>
+      <div class="slides" role="group" aria-roledescription="slideshow" aria-label="Featured projects">
+        {
+          work.map((entry, i) => (
+            <figure
+              class:list={['slide', { active: i === 0 }]}
+              data-slide={i}
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${work.length}: ${entry.data.title}`}
+              aria-hidden={i === 0 ? undefined : 'true'}
+            >
+              <Image
+                src={entry.data.strip}
+                alt={entry.data.stripAlt}
+                widths={[700, 1000, 1300]}
+                sizes="(min-width: 60rem) 55vw, 100vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
+                style={`object-position: ${entry.data.cardFocus}`}
+              />
+              <figcaption>
+                <a href={`/work/${entry.id}/`} tabindex={i === 0 ? undefined : -1}>
+                  <span class="num">{pad(i + 1)}</span> {entry.data.title}
+                  <span class="go" aria-hidden="true">→</span>
+                </a>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+
+      <!-- Clicking anywhere on the picture shows the next one. -->
+      <button class="advance" type="button" data-next tabindex="-1" aria-hidden="true"></button>
+
+      <div class="controls">
+        <button class="ctl" type="button" data-prev aria-label="Previous project">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+        </button>
+        <span class="counter" aria-live="polite"><span data-counter>01</span> / {pad(work.length)}</span>
+        <button class="ctl" type="button" data-next aria-label="Next project">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+        <button class="ctl" type="button" data-toggle aria-label="Pause slideshow" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect></svg>
+          <svg class="i-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"></path></svg>
+        </button>
+      </div>
     </div>
   </section>
 
   <!-- ——— Projects ——— -->
   <section id="work" class="section" aria-labelledby="projects-title">
     <header class="section-head">
-      <h2 id="projects-title" class="display">Projects</h2>
-      <p class="count">({pad(projects.length)})</p>
+      <h2 id="projects-title" class="section-title tab">Projects</h2>
+      <p class="count">{pad(projects.length)}</p>
       <p class="small-caps sub">Academic studios &amp; competitions</p>
     </header>
     <div class="grid">
@@ -98,15 +129,15 @@ const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
 
   {
     making.length > 0 && (
-      <section class="section" aria-labelledby="making-title">
+      <section class="section tinted" aria-labelledby="making-title">
         <header class="section-head">
-          <h2 id="making-title" class="display">Making</h2>
-          <p class="count">({pad(making.length)})</p>
+          <h2 id="making-title" class="section-title tab">Making</h2>
+          <p class="count">{pad(making.length)}</p>
           <p class="small-caps sub">Full-scale builds &amp; fabrication</p>
         </header>
-        <div class="grid">
+        <div class:list={['grid', { single: making.length === 1 }]}>
           {making.map((entry) => (
-            <WorkCard entry={entry} number={work.indexOf(entry) + 1} />
+            <WorkCard entry={entry} number={work.indexOf(entry) + 1} wide={making.length === 1} />
           ))}
         </div>
       </section>
@@ -115,15 +146,78 @@ const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
 </Base>
 
 <script>
-  // Hover or keyboard-focus a project in the index to preview its image.
-  const links = document.querySelectorAll<HTMLAnchorElement>('[data-hero]');
-  const slides = document.querySelectorAll<HTMLElement>('[data-slide]');
-  const show = (i: string) =>
-    slides.forEach((s) => s.classList.toggle('active', s.dataset.slide === i));
-  links.forEach((a) => {
-    a.addEventListener('mouseenter', () => show(a.dataset.hero!));
-    a.addEventListener('focus', () => show(a.dataset.hero!));
-  });
+  // Featured image slideshow.
+  //  - Advances every few seconds on its own (not for visitors who ask for reduced motion).
+  //  - Click the picture or the arrows to step through; arrow keys work when it has focus.
+  //  - Hovering or focusing a project in the index jumps to that project and holds there.
+  //  - Holds while a project in the index is hovered, while the tab is hidden, and when paused.
+  const INTERVAL = 6000;
+  const media = document.querySelector<HTMLElement>('[data-hero-media]');
+  if (media) {
+    const slides = [...media.querySelectorAll<HTMLElement>('[data-slide]')];
+    const counter = media.querySelector<HTMLElement>('[data-counter]')!;
+    const toggle = media.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let current = 0;
+    let paused = reduced; // reduced motion: start paused; the controls still work
+    let holds = 0; // reasons to hold still right now (hovering a project in the index)
+    let timer: number | undefined;
+
+    const show = (i: number) => {
+      current = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => {
+        const on = n === current;
+        s.classList.toggle('active', on);
+        s.toggleAttribute('aria-hidden', !on);
+        s.querySelector('a')?.setAttribute('tabindex', on ? '0' : '-1');
+      });
+      counter.textContent = String(current + 1).padStart(2, '0');
+      schedule();
+    };
+
+    // Restart the countdown whenever something changes.
+    const schedule = () => {
+      clearTimeout(timer);
+      if (paused || holds > 0 || document.hidden) return;
+      timer = window.setTimeout(() => show(current + 1), INTERVAL);
+    };
+
+    const setPaused = (p: boolean) => {
+      paused = p;
+      toggle.setAttribute('aria-pressed', String(p));
+      toggle.setAttribute('aria-label', p ? 'Play slideshow' : 'Pause slideshow');
+      media.classList.toggle('is-paused', p);
+      schedule();
+    };
+
+    const hold = (on: boolean) => {
+      holds = Math.max(0, holds + (on ? 1 : -1));
+      schedule();
+    };
+
+    media.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => show(current + 1)));
+    media.querySelector('[data-prev]')!.addEventListener('click', () => show(current - 1));
+    toggle.addEventListener('click', () => setPaused(!paused));
+    media.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(current + 1);
+      if (e.key === 'ArrowLeft') show(current - 1);
+    });
+    document.addEventListener('visibilitychange', schedule);
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-hero]').forEach((a) => {
+      const jump = () => {
+        hold(true);
+        show(Number(a.dataset.hero));
+      };
+      a.addEventListener('mouseenter', jump);
+      a.addEventListener('focus', jump);
+      a.addEventListener('mouseleave', () => hold(false));
+      a.addEventListener('blur', () => hold(false));
+    });
+
+    setPaused(paused);
+  }
 </script>
 
 <style>
@@ -150,7 +244,7 @@ const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
     justify-content: space-between;
     margin: 0;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 2px solid var(--band);
     font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -230,18 +324,19 @@ const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
 
   .index .num {
     grid-area: num;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
-    color: var(--muted);
+    color: var(--accent);
   }
 
   .index .t {
     grid-area: t;
-    font-style: italic;
     text-transform: uppercase;
-    font-weight: 520;
-    letter-spacing: -0.01em;
-    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    font-size: 0.92rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -306,7 +401,7 @@ const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
     inset: 0;
     margin: 0;
     opacity: 0;
-    transition: opacity 500ms ease;
+    transition: opacity 900ms ease;
   }
 
   .slide.active {
@@ -322,10 +417,19 @@ const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
 
   .slide figcaption {
     position: absolute;
-    right: 1rem;
+    left: 1rem;
     bottom: 1rem;
-    padding: 0.4rem 0.7rem;
+    z-index: 2;
+  }
+
+  .slide figcaption a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    padding: 0.45rem 0.75rem;
     background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
     font-size: 0.72rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -334,40 +438,136 @@ const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
 
   .slide figcaption .num {
     color: var(--muted);
-    margin-right: 0.35rem;
+  }
+
+  .slide figcaption .go {
+    transition: transform 200ms ease;
+  }
+
+  .slide figcaption a:hover .go,
+  .slide figcaption a:focus-visible .go {
+    transform: translateX(3px);
+  }
+
+  /* The whole picture is a "next" button; the caption and controls sit above it. */
+  .advance {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: e-resize;
+  }
+
+  .controls {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .ctl {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background 150ms ease;
+  }
+
+  .ctl:hover {
+    background: var(--wash);
+  }
+
+  .ctl:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .counter {
+    padding: 0 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .counter span {
+    color: var(--ink);
+  }
+
+  .i-play,
+  .is-paused .i-pause {
+    display: none;
+  }
+
+  .is-paused .i-play {
+    display: block;
   }
 
   /* ——— Sections ——— */
   .section {
-    padding: clamp(4rem, 9vw, 7rem) var(--gutter) 0;
+    padding: clamp(3.5rem, 7vw, 5.5rem) var(--gutter) 0;
   }
 
+  /* The tab sits on a charcoal line, like a sheet divider in a drawing set. */
   .section-head {
     display: grid;
     grid-template-columns: auto auto 1fr;
-    align-items: baseline;
-    gap: 0.75rem;
-    border-bottom: 1px solid var(--ink);
-    padding-bottom: 1rem;
-    margin-bottom: clamp(2rem, 4vw, 3rem);
+    align-items: center;
+    gap: 0.9rem;
+    border-bottom: 2px solid var(--band);
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+
+  .section-head .sub {
+    padding-bottom: 0.15rem;
+  }
+
+  /* Warm grey band behind the Making section, running into the footer. */
+  .tinted {
+    background: var(--wash);
+    margin-top: clamp(3.5rem, 7vw, 5.5rem);
+    padding-bottom: clamp(3.5rem, 7vw, 5.5rem);
+  }
+
+  .tinted:last-child {
+    margin-bottom: calc(-1 * clamp(4rem, 8vw, 6rem));
   }
 
   .count {
     margin: 0;
-    font-size: 0.9rem;
-    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
     font-variant-numeric: tabular-nums;
   }
 
   .sub {
     justify-self: end;
     margin: 0;
+    color: var(--muted);
   }
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-    gap: clamp(2.5rem, 4vw, 3.5rem) clamp(1.25rem, 3vw, 2.5rem);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: clamp(2.25rem, 3.5vw, 3rem) clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .grid.single {
+    grid-template-columns: 1fr;
   }
 
   /* ——— Short laptop screens: tighten so the scroll cue stays in view ——— */
@@ -400,6 +600,12 @@ const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
       grid-template-columns: 1fr;
       height: auto;
       min-height: 0;
+    }
+
+    /* Caption at the top so it can't collide with the controls on narrow screens. */
+    .slide figcaption {
+      top: 0.9rem;
+      bottom: auto;
     }
 
     .hero-media {

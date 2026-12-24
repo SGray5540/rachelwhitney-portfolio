@@ -1,4 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#a9a9a9"/>
-  <text x="32" y="41" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="300" fill="#111" letter-spacing="-1">RW</text>
+  <!-- The RAW "Continuous Line" mark on oxblood (brand/logos/continuous-line.svg) -->
+  <rect width="64" height="64" rx="6" fill="#663537"/>
+  <defs><clipPath id="c"><rect x="-60" y="0" width="360" height="100"/></clipPath></defs>
+  <g transform="translate(7.5 21) scale(0.215)">
+    <g clip-path="url(#c)" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="miter" stroke-miterlimit="6">
+      <path d="M0 -16 L0 116"/>
+      <path d="M0 7 H36 A23 23 0 0 1 36 53 H0"/>
+      <path d="M24 53 L58 100 L96 0 L134 100 L161 30 L188 100 L231.68 -14.96"/>
+      <path d="M71 62 H121" stroke-width="9" stroke="#e8c9c9"/>
+    </g>
+  </g>
 </svg>

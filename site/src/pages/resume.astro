@@ -5,7 +5,7 @@ import { resume, skills, site } from '../data/site';
 
 <Base title="Résumé" description={`Résumé of ${site.name}: education, experience, honors and skills.`}>
   <div class="resume">
-    <header class="top">
+    <header class="top align-right">
       <h1 class="display">Résumé</h1>
       <p class="small-caps">
         {site.name} · {site.location} · <a href={`mailto:${site.email}`}>{site.email}</a>
@@ -20,7 +20,7 @@ import { resume, skills, site } from '../data/site';
     {
       resume.map((section) => (
         <section class="row">
-          <h2 class="heading">{section.heading}</h2>
+          <h2 class="heading tab">{section.heading}</h2>
           <div class="entries">
             {section.entries.map((e) => (
               <div class="entry">
@@ -40,7 +40,7 @@ import { resume, skills, site } from '../data/site';
     }
 
     <section class="row">
-      <h2 class="heading">Skills</h2>
+      <h2 class="heading tab">Skills</h2>
       <div class="entries">
         {
           skills.map((s) => (
@@ -75,16 +75,14 @@ import { resume, skills, site } from '../data/site';
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
     gap: 1rem clamp(2rem, 6vw, 5rem);
     padding: 2rem 0;
-    border-top: 1px solid var(--rule);
+    border-top: 2px solid var(--band);
   }
 
+  /* The tab hangs from the charcoal line above it. */
   .heading {
-    text-align: right;
-    font-style: italic;
-    text-transform: uppercase;
-    font-weight: 480;
-    letter-spacing: -0.02em;
-    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    justify-self: end;
+    align-self: start;
+    margin-top: -2rem;
   }
 
   .entry + .entry {
@@ -93,8 +91,9 @@ import { resume, skills, site } from '../data/site';
 
   h3 {
     text-transform: uppercase;
-    font-size: 0.98rem;
-    font-weight: 700;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     color: var(--ink);
     line-height: 1.3;
   }
@@ -124,7 +123,7 @@ import { resume, skills, site } from '../data/site';
       grid-template-columns: 1fr;
     }
     .heading {
-      text-align: left;
+      justify-self: start;
     }
   }
 </style>

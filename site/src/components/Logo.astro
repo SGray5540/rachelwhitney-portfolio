@@ -1,0 +1,54 @@
+---
+/**
+ * The RAW mark: "Continuous Line" from brand/logos, where R, A and W are drawn
+ * as one unbroken stroke. Black parts follow the text colour (currentColor);
+ * the A's crossbar uses --logo-accent.
+ *
+ * Later the CMS will let Rachel pick a different logo and colour; this is the default.
+ */
+interface Props {
+  /** Unique per page, because the SVG uses an id for its clip path. */
+  id?: string;
+  class?: string;
+}
+const { id = 'raw-mark', class: className } = Astro.props;
+const clip = `${id}-clip`;
+---
+
+<svg
+  class:list={['raw-mark', className]}
+  viewBox="-6 0 238 100"
+  role="img"
+  aria-label="RAW"
+  focusable="false"
+>
+  <defs>
+    <!-- Clipping to the cap height cuts the diagonal strokes flat at the top and bottom. -->
+    <clipPath id={clip}><rect x="-60" y="0" width="360" height="100"></rect></clipPath>
+  </defs>
+  <g
+    clip-path={`url(#${clip})`}
+    fill="none"
+    stroke="currentColor"
+    stroke-width="10"
+    stroke-linejoin="miter"
+    stroke-miterlimit="6"
+  >
+    <path d="M0 -16 L0 116"></path>
+    <path d="M0 5 H36 A25 25 0 0 1 36 55 H0"></path>
+    <path d="M24 55 L58 100 L96 0 L134 100 L161 30 L188 100 L231.68 -14.96"></path>
+    <path class="bar" d="M71 62 H121" stroke-width="6"></path>
+  </g>
+</svg>
+
+<style>
+  .raw-mark {
+    display: block;
+    height: 100%;
+    width: auto;
+    overflow: visible;
+  }
+  .bar {
+    stroke: var(--logo-accent, var(--accent));
+  }
+</style>

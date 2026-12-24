@@ -14,7 +14,11 @@
   --paper: #ffffff;
   --cover: #a9a9a9;        /* the gray of her portfolio cover */
   --wash: #f3f2ef;         /* very light warm gray behind images */
-  --accent: #c46a3a;       /* terracotta, from her adobe/clay-tile work; use sparingly */
+  --accent: #663537;       /* oxblood at 55% strength (brand/palette.json); use sparingly */
+  --accent-on-dark: #a45b5e; /* the same colour, lifted for dark backgrounds */
+  --band: #1d1f23;         /* charcoal header band */
+  --band-ink: #f2efea;
+  --band-muted: #b5b1ab;
 
   --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --measure: 34rem;        /* comfortable reading width */
@@ -96,43 +100,83 @@ p {
   margin: 0 0 1.1em;
 }
 
-/* ——— Signature type styles ——— */
+/* ——— Signature type styles ———
+ * Matched to the header and footer: upright capitals with generous letter-spacing,
+ * thin rules, and oxblood used only for small accents (numbers, markers, hovers).
+ */
 
-/* Big italic uppercase title, e.g. CHANNEL FIELD STATION */
+/* Large title, e.g. CHANNEL FIELD STATION */
 .display {
-  font-style: italic;
   text-transform: uppercase;
   font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 0.95;
+  letter-spacing: 0.04em;
+  line-height: 1.02;
   color: var(--ink);
-  font-size: clamp(2.6rem, 6vw, 4.75rem);
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
 }
 
-/* Bold uppercase subtitle, e.g. RESEARCH FACILITY */
+/* The logo's oxblood crossbar, used as a short bar under page titles. */
+h1.display::after,
+h2.display::after {
+  content: '';
+  display: block;
+  width: 2.75rem;
+  height: 3px;
+  margin-top: 0.5em;
+  background: var(--accent);
+}
+
+/* Right-aligned titles put the bar on the right. */
+.align-right h1.display::after,
+.align-right h2.display::after {
+  margin-left: auto;
+}
+
+/* A charcoal tab, like the tabs on a drawing set. Used for section titles. */
+.tab {
+  display: inline-block;
+  padding: 0.55rem 0.9rem 0.5rem;
+  background: var(--band);
+  color: var(--band-ink);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+/* Subtitle under a title, e.g. RESEARCH FACILITY */
 .kicker {
   text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: -0.005em;
-  font-size: clamp(1.15rem, 2vw, 1.6rem);
-  color: var(--ink-soft);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  font-size: clamp(0.8rem, 1.1vw, 0.92rem);
+  color: var(--muted);
 }
 
-/* Small uppercase label, e.g. DESIGNERS / SOFTWARE */
+/* Small label, e.g. DESIGNERS / SOFTWARE */
 .label {
   text-transform: uppercase;
-  font-weight: 700;
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
 }
 
 .small-caps {
   text-transform: uppercase;
-  font-size: 0.8rem;
-  letter-spacing: 0.05em;
-  font-weight: 550;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  font-weight: 600;
   color: var(--ink-soft);
+}
+
+/* Numbers like 01, 02 */
+.num-accent {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
 .visually-hidden {
