@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { editorsOnly, publishedOrEditors } from '../lib/access'
+import { richTextHtml } from '../fields/richTextHtml'
 import { slugField } from '../fields/slug'
 
 /**
@@ -15,7 +16,8 @@ export const Projects: CollectionConfig = {
     group: 'Content',
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'order', '_status', 'updatedAt'],
-    description: 'Each project gets its own page. Lower "order" numbers appear first on the home page.',
+    description:
+      'Each project gets its own page. Lower "order" numbers appear first on the home page.',
   },
   defaultSort: 'order',
   versions: {
@@ -71,13 +73,20 @@ export const Projects: CollectionConfig = {
               name: 'program',
               type: 'text',
               hasMany: true,
-              admin: { description: 'Short tags under the subtitle, e.g. "Education", "San Luis Obispo, CA".' },
+              admin: {
+                description:
+                  'Short tags under the subtitle, e.g. "Education", "San Luis Obispo, CA".',
+              },
             },
             {
               type: 'row',
               fields: [
                 { name: 'term', type: 'text', admin: { description: 'e.g. Winter 2026' } },
-                { name: 'studio', type: 'text', admin: { description: 'e.g. Studio Andrew Goodwin' } },
+                {
+                  name: 'studio',
+                  type: 'text',
+                  admin: { description: 'e.g. Studio Andrew Goodwin' },
+                },
               ],
             },
             { name: 'award', type: 'text' },
@@ -85,8 +94,11 @@ export const Projects: CollectionConfig = {
               name: 'body',
               label: 'Description',
               type: 'richText',
-              admin: { description: 'The main write-up. Use headings, bold and lists as you like.' },
+              admin: {
+                description: 'The main write-up. Use headings, bold and lists as you like.',
+              },
             },
+            richTextHtml('body'),
           ],
         },
         {
@@ -140,7 +152,9 @@ export const Projects: CollectionConfig = {
             {
               name: 'team',
               type: 'array',
-              admin: { description: 'Collaborators shown publicly. Check with them before adding names.' },
+              admin: {
+                description: 'Collaborators shown publicly. Check with them before adding names.',
+              },
               fields: [
                 {
                   type: 'row',

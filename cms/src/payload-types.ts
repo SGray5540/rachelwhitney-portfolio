@@ -181,6 +181,7 @@ export interface Project {
     };
     [k: string]: unknown;
   } | null;
+  bodyHtml?: string | null;
   /**
    * The tall image on the left of the project page, also cropped for the home-page card. Set its focal point to control the crop.
    */
@@ -418,6 +419,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   studio?: T;
   award?: T;
   body?: T;
+  bodyHtml?: T;
   strip?: T;
   feature?: T;
   gallery?:
@@ -635,6 +637,7 @@ export interface HomePage {
           }
       )[]
     | null;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -660,6 +663,7 @@ export interface AboutPage {
     };
     [k: string]: unknown;
   };
+  aboutHtml?: string | null;
   futureHeading?: string | null;
   future?: {
     root: {
@@ -676,6 +680,8 @@ export interface AboutPage {
     };
     [k: string]: unknown;
   } | null;
+  futureHtml?: string | null;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -713,6 +719,7 @@ export interface ResumePage {
         id?: string | null;
       }[]
     | null;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -810,6 +817,7 @@ export interface SiteSetting {
    * Leave off while the site is a preview; turn on at launch.
    */
   indexable?: boolean | null;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -864,6 +872,7 @@ export interface HomePageSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -875,8 +884,11 @@ export interface HomePageSelect<T extends boolean = true> {
 export interface AboutPageSelect<T extends boolean = true> {
   image?: T;
   about?: T;
+  aboutHtml?: T;
   futureHeading?: T;
   future?: T;
+  futureHtml?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -908,6 +920,7 @@ export interface ResumePageSelect<T extends boolean = true> {
         items?: T;
         id?: T;
       };
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -933,6 +946,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   brand?: T;
   showArt?: T;
   indexable?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

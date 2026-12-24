@@ -36,3 +36,6 @@ yarn-debug.log*
 yarn-error.log*
 .DS_Store
 .idea/
+
+# Images and data downloaded from the CMS during a build
+.cms-cache/

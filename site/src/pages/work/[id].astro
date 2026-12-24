@@ -1,12 +1,12 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import Edit from '../../edit/Edit.astro';
+import { editable } from '../../edit/mode';
+import { getWork, imgUrl, type Work } from '../../lib/content';
 
 export async function getStaticPaths() {
-  const work = (await getCollection('work', ({ data }) => !data.draft)).sort(
-    (a, b) => a.data.order - b.data.order,
-  );
+  const work = await getWork();
   return work.map((entry, i) => ({
     params: { id: entry.id },
     props: { entry, next: work[(i + 1) % work.length] },
@@ -14,18 +14,27 @@ export async function getStaticPaths() {
 }
 
 interface Props {
-  entry: CollectionEntry<'work'>;
-  next: CollectionEntry<'work'>;
+  entry: Work;
+  next: Work;
 }
 
-const { entry, next } = Astro.props;
+// The public build gets these from getStaticPaths. Edit mode renders on request, so it looks
+// the project up by its address instead (fresh from the CMS, drafts included).
+let { entry, next } = Astro.props;
+if (!entry) {
+  const work = await getWork();
+  const i = work.findIndex((w) => w.id === Astro.params.id);
+  if (i === -1) return new Response(null, { status: 404 });
+  entry = work[i];
+  next = work[(i + 1) % work.length];
+}
 const d = entry.data;
-const { Content } = await render(entry);
+const doc = entry.doc;
 
 const credits = [
-  { label: d.designers.length > 1 ? 'Designers' : 'Designer', items: d.designers },
-  { label: 'Software', items: d.software },
-  { label: 'Analog', items: d.analog },
+  { label: d.designers.length > 1 ? 'Designers' : 'Designer', items: d.designers, field: 'designers' },
+  { label: 'Software', items: d.software, field: 'software' },
+  { label: 'Analog', items: d.analog, field: 'analog' },
 ].filter((c) => c.items.length > 0);
 ---
 
@@ -34,7 +43,7 @@ const credits = [
     <div class="split">
       <figure class="strip">
         <Image
-          src={d.strip}
+          {...d.strip}
           alt={d.stripAlt}
           widths={[600, 900, 1100]}
           sizes="(min-width: 56rem) 42vw, 100vw"
@@ -45,12 +54,12 @@ const credits = [
 
       <div class="text">
         <header class="head align-right">
-          <h1 class="display">{d.title}</h1>
-          <p class="kicker">{d.subtitle}</p>
+          <h1 class="display" {...editable(doc, 'title')}>{d.title}</h1>
+          <p class="kicker" {...editable(doc, 'subtitle')}>{d.subtitle}</p>
           {d.program.length > 0 && (
             <ul class="program">
-              {d.program.map((p) => (
-                <li>{p}</li>
+              {d.program.map((p, i) => (
+                <li {...editable(doc, `program.${i}`)}>{p}</li>
               ))}
             </ul>
           )}
@@ -58,22 +67,20 @@ const credits = [
 
         {d.feature && (
           <figure class="feature">
-            <Image src={d.feature} alt={d.featureAlt ?? ''} widths={[500, 800, 1100]} sizes="(min-width: 56rem) 40vw, 90vw" />
+            <Image {...d.feature} alt={d.featureAlt ?? ''} widths={[500, 800, 1100]} sizes="(min-width: 56rem) 40vw, 90vw" />
           </figure>
         )}
 
-        {d.award && <p class="award"><span class="label">Award</span>{d.award}</p>}
+        {d.award && <p class="award"><span class="label">Award</span><Edit doc={doc} path="award">{d.award}</Edit></p>}
 
-        <div class="prose">
-          <Content />
-        </div>
+        <div class="prose" set:html={entry.html} />
 
         {d.materials.length > 0 && (
           <dl class="materials">
-            {d.materials.map((m) => (
+            {d.materials.map((m, i) => (
               <div>
-                <dt>{m.name}</dt>
-                <dd>{m.note}</dd>
+                <dt {...editable(doc, `materials.${i}.name`)}>{m.name}</dt>
+                <dd {...editable(doc, `materials.${i}.note`)}>{m.note}</dd>
               </div>
             ))}
           </dl>
@@ -83,9 +90,9 @@ const credits = [
           <section class="team" aria-label="Team">
             <p class="label">Team</p>
             <ul>
-              {d.team.map((t) => (
+              {d.team.map((t, i) => (
                 <li>
-                  {t.name} <span>{t.role}</span>
+                  <Edit doc={doc} path={`team.${i}.name`}>{t.name}</Edit> <span {...editable(doc, `team.${i}.role`)}>{t.role}</span>
                 </li>
               ))}
             </ul>
@@ -94,9 +101,9 @@ const credits = [
 
         {(d.term || d.studio) && (
           <p class="term small-caps">
-            {d.term}
+            <Edit doc={doc} path="term">{d.term}</Edit>
             {d.term && d.studio && <br />}
-            {d.studio}
+            <Edit doc={doc} path="studio">{d.studio}</Edit>
           </p>
         )}
 
@@ -105,8 +112,8 @@ const credits = [
             {credits.map((c) => (
               <div>
                 <dt class="label">{c.label}</dt>
-                {c.items.map((item) => (
-                  <dd>{item}</dd>
+                {c.items.map((item, i) => (
+                  <dd {...editable(doc, `${c.field}.${i}`)}>{item}</dd>
                 ))}
               </div>
             ))}
@@ -117,17 +124,17 @@ const credits = [
 
     {d.gallery.length > 0 && (
       <section class="gallery" aria-label="Drawings and images">
-        {d.gallery.map((g) => (
+        {d.gallery.map((g, i) => (
           <figure class={g.span}>
-            <a href={g.image.src} aria-label={`Open full-size image: ${g.alt}`}>
+            <a href={imgUrl(g.image)} aria-label={`Open full-size image: ${g.alt}`}>
               <Image
-                src={g.image}
+                {...g.image}
                 alt={g.alt}
                 widths={g.span === 'half' ? [500, 800, 1100] : [800, 1400, 2000]}
                 sizes={g.span === 'half' ? '(min-width: 48rem) 45vw, 94vw' : '(min-width: 80rem) 72rem, 94vw'}
               />
             </a>
-            {g.caption && <figcaption>{g.caption}</figcaption>}
+            {g.caption && <figcaption {...editable(doc, `gallery.${i}.caption`)}>{g.caption}</figcaption>}
           </figure>
         ))}
       </section>

@@ -7,7 +7,8 @@ export const HomePage: GlobalConfig = {
   slug: 'home-page',
   label: 'Home page',
   admin: { group: 'Pages' },
-  versions: { max: 20 },
+  // Edits save as drafts; the site only uses what was last published.
+  versions: { max: 20, drafts: true },
   access: { read: anyone, update: editorsOnly },
   fields: [
     {
