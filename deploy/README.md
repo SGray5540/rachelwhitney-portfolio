@@ -19,12 +19,12 @@ Postgres ── CMS ──┬── editor ── (Publish) ──► Cloudflare
 
 ### Secrets
 
-| File | Owner (uid) | What |
+| File | Owner and mode | What |
 | --- | --- | --- |
-| `db_password` | 1001 | Postgres password (random). The CMS runs as uid 1001; Postgres reads it as root. |
-| `payload_secret` | 1001 | Signs CMS logins (random). |
-| `cloudflare_deploy_token` | 1000 | Cloudflare API token: *Account → Workers Scripts → Edit* on Rachel's account only. The editor runs as uid 1000. |
-| `cloudflare_dns_token` | 0 (root) | Cloudflare API token: *Zone → DNS → Edit* on rachelannwhitney.com only. Caddy runs as root. |
+| `db_password` | 1001, group 70, mode 440 | Postgres password (random). Read by the CMS (uid 1001) and by Postgres, which runs as uid/gid 70. |
+| `payload_secret` | 1001, mode 400 | Signs CMS logins (random). |
+| `cloudflare_deploy_token` | 1000, mode 400 | Cloudflare API token: *Account → Workers Scripts → Edit* on Rachel's account, plus *Zone → Workers Routes → Edit* on rachelannwhitney.com. The editor runs as uid 1000. |
+| `cloudflare_dns_token` | 0 (root), mode 400 | Cloudflare API token: *Zone → Zone → Read* and *Zone → DNS → Edit* on rachelannwhitney.com only. Caddy runs as root. |
 
 Compose bind-mounts these files into the containers with the same owner and permissions, which is why each file is owned by its container's user.
 
