@@ -6,7 +6,8 @@ export const ResumePage: GlobalConfig = {
   slug: 'resume-page',
   label: 'Résumé page',
   admin: { group: 'Pages' },
-  versions: { max: 20 },
+  // Edits save as drafts; the site only uses what was last published.
+  versions: { max: 20, drafts: true },
   access: { read: anyone, update: editorsOnly },
   fields: [
     {

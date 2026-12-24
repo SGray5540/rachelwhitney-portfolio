@@ -1,6 +1,8 @@
 ---
 /** LinkedIn and email icon links, used in the header and the footer. */
-import { site } from '../data/site';
+import { getSettings } from '../lib/content';
+
+const site = await getSettings();
 
 interface Props {
   /** Show the words next to the icons (the footer does; the header doesn't). */

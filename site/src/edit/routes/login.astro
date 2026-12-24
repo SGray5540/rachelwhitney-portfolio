@@ -1,0 +1,145 @@
+---
+/**
+ * Edit mode's login page: the charcoal band with her logo, and an email and password.
+ * The account is her CMS account; the session lasts a week.
+ */
+import '../../styles/global.css';
+import Logo from '../../components/Logo.astro';
+
+export const prerender = false;
+
+// Only allow going back to a page on this site after logging in.
+const nextParam = Astro.url.searchParams.get('next') ?? '/';
+const next = nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Log in to edit</title>
+  </head>
+  <body>
+    <header class="band">
+      <span class="mark"><Logo id="login-mark" /></span>
+      <span class="words">Edit your site</span>
+    </header>
+
+    <main>
+      <form method="post" data-login data-next={next}>
+        <h1 class="display">Log in</h1>
+        <label>
+          <span class="label">Email</span>
+          <input name="email" type="email" autocomplete="username" required autofocus />
+        </label>
+        <label>
+          <span class="label">Password</span>
+          <input name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <p class="error" role="alert" data-error hidden></p>
+        <button type="submit">Log in</button>
+      </form>
+    </main>
+
+    <script>
+      const form = document.querySelector<HTMLFormElement>('[data-login]')!;
+      const error = form.querySelector<HTMLElement>('[data-error]')!;
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = form.querySelector('button')!;
+        button.disabled = true;
+        error.hidden = true;
+        const data = Object.fromEntries(new FormData(form));
+        const res = await fetch('/edit-api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        }).catch(() => null);
+        if (res?.ok) {
+          location.href = form.dataset.next || '/';
+          return;
+        }
+        const body = res ? await res.json().catch(() => ({})) : {};
+        error.textContent = body.error ?? 'Couldn’t reach the edit site.';
+        error.hidden = false;
+        button.disabled = false;
+      });
+    </script>
+
+    <style>
+      body {
+        min-height: 100svh;
+        background: var(--wash);
+      }
+      .band {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        height: var(--header-h);
+        padding: 0 var(--gutter);
+        background: var(--band);
+        color: var(--band-ink);
+      }
+      .mark {
+        height: 1.6rem;
+        --logo-accent: var(--accent-on-dark);
+      }
+      .words {
+        padding-left: 1rem;
+        border-left: 1px solid #ffffff33;
+        font-size: 0.75rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--band-muted);
+      }
+      main {
+        display: grid;
+        place-items: center;
+        padding: clamp(3rem, 10vh, 7rem) var(--gutter);
+      }
+      form {
+        width: min(24rem, 100%);
+        display: grid;
+        gap: 1.1rem;
+        padding: 2rem;
+        background: #fff;
+        border-top: 3px solid var(--band);
+      }
+      label {
+        display: grid;
+        gap: 0.35rem;
+      }
+      input {
+        font: inherit;
+        padding: 0.7rem 0.8rem;
+        border: 1px solid var(--rule);
+        border-radius: 2px;
+      }
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        padding: 0.85rem;
+        border: 0;
+        background: var(--band);
+        color: var(--band-ink);
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+      .error {
+        margin: 0;
+        color: #a3302f;
+        font-size: 0.9rem;
+      }
+    </style>
+  </body>
+</html>

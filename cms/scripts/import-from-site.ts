@@ -218,6 +218,7 @@ if (!settings.name) {
   await payload.updateGlobal({
     slug: 'site-settings',
     data: {
+      _status: 'published',
       name: site.name,
       role: site.role,
       degree: site.degree,
@@ -238,6 +239,7 @@ if (!brandSettings.logo) {
   await payload.updateGlobal({
     slug: 'site-settings',
     data: {
+      _status: 'published',
       logo: logoIds.get(catalog.defaults.logo),
       colour: catalog.defaults.colour as SiteSetting['colour'],
       strength: catalog.defaults.strength,
@@ -258,6 +260,7 @@ if (!home.hero?.tagline) {
   await payload.updateGlobal({
     slug: 'home-page',
     data: {
+      _status: 'published',
       hero: { tagline: site.tagline, highlight: site.highlight, featured },
       sections: [
         { blockType: 'workGrid', heading: 'Projects', show: 'project', columns: '3' },
@@ -273,9 +276,11 @@ if (!aboutPage.about) {
   await payload.updateGlobal({
     slug: 'about-page',
     data: {
+      _status: 'published',
       image: await upload('../../assets/work/about-strip.jpg', `Portrait of ${site.name}`),
       about: toRichText(about.join('\n\n')),
       future: toRichText(future.join('\n\n')),
+      futureHeading: 'Future', // the heading the site uses
     },
   })
   console.log('  added  about page')
@@ -286,6 +291,7 @@ if (!resumePage.sections?.length) {
   await payload.updateGlobal({
     slug: 'resume-page',
     data: {
+      _status: 'published',
       sections: resume.map((s) => ({
         heading: s.heading,
         entries: s.entries.map((e) => ({

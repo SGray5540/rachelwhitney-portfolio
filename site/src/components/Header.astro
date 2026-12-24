@@ -1,7 +1,11 @@
 ---
-import { site, showArt } from '../data/site';
+import { getSettings } from '../lib/content';
+import { editable } from '../edit/mode';
 import Logo from './Logo.astro';
 import Social from './Social.astro';
+
+const site = await getSettings();
+const { showArt } = site;
 
 const links = [
   { href: '/#work', label: 'Work' },
@@ -26,8 +30,8 @@ const isCurrent = (href: string) => !href.includes('#') && path.startsWith(href)
     <a class="home" href="/" aria-label={`${site.name}, home`}>
       <span class="mark"><Logo id="header-mark" /></span>
       <span class="words">
-        <span class="name">{site.name}</span>
-        <span class="role">{site.role}</span>
+        <span class="name" {...editable(site.doc, 'name')}>{site.name}</span>
+        <span class="role" {...editable(site.doc, 'role')}>{site.role}</span>
       </span>
     </a>
 
@@ -68,7 +72,7 @@ const isCurrent = (href: string) => !href.includes('#') && path.startsWith(href)
         <p class="menu-label">Get in touch</p>
         <a class="menu-email" href={`mailto:${site.email}`}>{site.email}</a>
         <Social labels />
-        <p class="menu-fine">{site.location}</p>
+        <p class="menu-fine" {...editable(site.doc, 'location')}>{site.location}</p>
       </div>
     </nav>
   </div>

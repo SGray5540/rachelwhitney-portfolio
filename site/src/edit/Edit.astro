@@ -1,0 +1,17 @@
+---
+/**
+ * Wraps a bit of inline text so it can be edited in edit mode:
+ *   <Edit doc={DOC.settings} path="location">{site.location}</Edit>
+ * Outside edit mode it renders just the text, with no extra markup.
+ */
+import { EDIT, editable, type EditKind } from './mode';
+
+interface Props {
+  doc?: string;
+  path: string;
+  kind?: EditKind;
+}
+const { doc, path, kind } = Astro.props;
+---
+
+{EDIT && doc ? <span {...editable(doc, path, kind)}><slot /></span> : <slot />}

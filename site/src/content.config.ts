@@ -2,13 +2,19 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+import { EDIT } from './edit/mode';
+import { cmsUrl } from './lib/cms';
+import { cmsWorkLoader } from './lib/cms-loader';
+
 /**
  * One markdown file in src/content/work/ = one project page.
  * To add a project: copy an existing .md file, change the fields at the top,
  * drop its images in src/assets/work/, and rewrite the text below the `---`.
  */
 const work = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/work' }),
+  // With CMS_URL set, projects come from the CMS (lib/cms-loader.ts); otherwise from these files.
+  // Edit mode reads projects live from the CMS instead (lib/content.ts), so it skips the download.
+  loader: cmsUrl && !EDIT ? cmsWorkLoader() : glob({ pattern: '**/*.md', base: './src/content/work' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),

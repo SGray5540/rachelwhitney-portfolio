@@ -9,11 +9,17 @@
 import { Image, getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { art, showArt } from '../../data/site';
+import { art } from '../../data/site';
+import { EDIT } from '../../edit/mode';
+import { getSettings } from '../../lib/content';
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const { showArt } = await getSettings();
   return showArt ? [{ params: { index: undefined } }] : [];
 }
+
+// Edit mode renders on request: show the page only while the Art switch (or local preview) allows it.
+if (EDIT && !(await getSettings()).showArt) return new Response(null, { status: 404 });
 
 const pieces = (await getCollection('art', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 

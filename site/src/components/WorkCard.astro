@@ -1,9 +1,10 @@
 ---
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
+import { editable } from '../edit/mode';
+import type { Work } from '../lib/content';
 
 interface Props {
-  entry: CollectionEntry<'work'>;
+  entry: Work;
   /** Position in the overall index (01, 02, …). */
   number: number;
   /** Load eagerly for cards visible on first paint. */
@@ -20,7 +21,7 @@ const num = String(number).padStart(2, '0');
 <a class:list={['card', { wide }]} href={`/work/${entry.id}/`}>
   <div class="frame" style={`--focus: ${cardFocus}`}>
     <Image
-      src={strip}
+      {...strip}
       alt={stripAlt}
       widths={[400, 700, 1000]}
       sizes={wide ? '(min-width: 48rem) 55vw, 92vw' : '(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 92vw'}
@@ -31,9 +32,9 @@ const num = String(number).padStart(2, '0');
   <div class="meta">
     <span class="num">{num}</span>
     <div>
-      <h3 class="title">{title}</h3>
-      <p class="subtitle">{subtitle}</p>
-      {term && <p class="term">{term}</p>}
+      <h3 class="title" {...editable(entry.doc, 'title')}>{title}</h3>
+      <p class="subtitle" {...editable(entry.doc, 'subtitle')}>{subtitle}</p>
+      {term && <p class="term" {...editable(entry.doc, 'term')}>{term}</p>}
     </div>
   </div>
 </a>

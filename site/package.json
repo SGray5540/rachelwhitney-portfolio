@@ -10,9 +10,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "edit": "EDIT_MODE=1 CMS_URL=${CMS_URL:-http://localhost:3000} astro dev --port 4322"
   },
   "dependencies": {
+    "@astrojs/node": "^11.2.2",
     "@fontsource-variable/inter": "^5.3.2",
     "astro": "^7.5.2"
   },

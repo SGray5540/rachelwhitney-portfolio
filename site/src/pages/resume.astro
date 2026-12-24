@@ -1,6 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { resume, skills, site } from '../data/site';
+import Edit from '../edit/Edit.astro';
+import { editable } from '../edit/mode';
+import { getResume, getSettings } from '../lib/content';
+
+const site = await getSettings();
+const { doc, sections: resume, skills } = await getResume();
 ---
 
 <Base title="Résumé" description={`Résumé of ${site.name}: education, experience, honors and skills.`}>
@@ -18,19 +23,19 @@ import { resume, skills, site } from '../data/site';
     </header>
 
     {
-      resume.map((section) => (
+      resume.map((section, s) => (
         <section class="row">
-          <h2 class="heading tab">{section.heading}</h2>
+          <h2 class="heading tab" {...editable(doc, `sections.${s}.heading`)}>{section.heading}</h2>
           <div class="entries">
-            {section.entries.map((e) => (
+            {section.entries.map((e, n) => (
               <div class="entry">
                 <h3>
-                  {e.title}
-                  {e.role && <span class="role">, {e.role}</span>}
+                  <Edit doc={doc} path={`sections.${s}.entries.${n}.title`}>{e.title}</Edit>
+                  {e.role && <span class="role">, <Edit doc={doc} path={`sections.${s}.entries.${n}.role`}>{e.role}</Edit></span>}
                 </h3>
-                <p class="dates">{e.dates}</p>
-                {e.detail.map((line) => (
-                  <p class="detail">{line}</p>
+                <p class="dates" {...editable(doc, `sections.${s}.entries.${n}.dates`)}>{e.dates}</p>
+                {e.detail.map((line, l) => (
+                  <p class="detail" {...editable(doc, `sections.${s}.entries.${n}.detail@${l}`)}>{line}</p>
                 ))}
               </div>
             ))}
@@ -43,9 +48,9 @@ import { resume, skills, site } from '../data/site';
       <h2 class="heading tab">Skills</h2>
       <div class="entries">
         {
-          skills.map((s) => (
+          skills.map((s, k) => (
             <p class="skill">
-              <strong>{s.label}:</strong> {s.items.join(', ')}
+              <strong><Edit doc={doc} path={`skills.${k}.label`}>{s.label}</Edit>:</strong> <Edit doc={doc} path={`skills.${k}.items`} kind="list">{s.items.join(', ')}</Edit>
             </p>
           ))
         }

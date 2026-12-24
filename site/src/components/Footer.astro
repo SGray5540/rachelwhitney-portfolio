@@ -1,7 +1,12 @@
 ---
-import { site, showArt } from '../data/site';
+import { getSettings } from '../lib/content';
+import Edit from '../edit/Edit.astro';
+import { editable } from '../edit/mode';
 import Logo from './Logo.astro';
 import Social from './Social.astro';
+
+const site = await getSettings();
+const { showArt } = site;
 const year = new Date().getFullYear();
 ---
 
@@ -11,8 +16,8 @@ const year = new Date().getFullYear();
     <a class="lockup" href="/" aria-label={`${site.name}, home`}>
       <span class="mark"><Logo id="footer-mark" /></span>
       <span class="words">
-        <span class="name">{site.name}</span>
-        <span class="role">{site.role}</span>
+        <span class="name" {...editable(site.doc, 'name')}>{site.name}</span>
+        <span class="role" {...editable(site.doc, 'role')}>{site.role}</span>
       </span>
     </a>
 
@@ -32,7 +37,7 @@ const year = new Date().getFullYear();
       <a class="email" href={`mailto:${site.email}`}>{site.email}</a>
     </p>
     <Social />
-    <p class="fine">{site.location} · © {year}</p>
+    <p class="fine"><Edit doc={site.doc} path="location">{site.location}</Edit> · © {year}</p>
   </div>
 </footer>
 
