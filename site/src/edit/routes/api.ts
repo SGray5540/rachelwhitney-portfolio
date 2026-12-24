@@ -12,7 +12,7 @@
  *   POST /edit-api/project       { title }                   → creates a draft project (server/projects.ts)
  *   POST /edit-api/project-delete { doc }                    → discards a never-published project
  *   GET  /edit-api/status                                    → what has unpublished changes
- *   POST /edit-api/publish                                   → publishes all of it
+ *   POST /edit-api/publish                                   → publishes all of it, then updates the live site
  *
  * The browser only ever talks to the edit site; the edit site talks to the CMS with the
  * editor's token. The token lives in an HttpOnly cookie, so page scripts can't read it.
@@ -21,6 +21,7 @@ import type { APIRoute } from 'astro';
 
 import { cmsUrl } from '../../lib/cms';
 import { SESSION_COOKIE } from '../request';
+import { requestDeploy, siteState } from '../server/deploy';
 import { failure, json, parseDoc, parsePath, publishAll, replaceLine, unpublished, updateDraft } from '../server/docs';
 import { listOp } from '../server/lists';
 import { photoDetails, photoInfo, uploadPhoto } from '../server/photos';
@@ -33,7 +34,8 @@ export const GET: APIRoute = async ({ params, url }) => {
   switch (params.action) {
     case 'status': {
       const pending = await unpublished();
-      return json({ count: pending.length, items: pending.map((p) => p.label) });
+      // `site`: how the live site's update is going (only on the nucbox, where Publish deploys).
+      return json({ count: pending.length, items: pending.map((p) => p.label), site: siteState() });
     }
     case 'photo':
       return photoInfo(url);
@@ -111,6 +113,9 @@ export const POST: APIRoute = async ({ params, request, cookies, url }) => {
 
     case 'publish': {
       const { published, failed } = await publishAll();
+      // Rebuild the live site with whatever did publish. Also when nothing was pending but the last
+      // update failed: that's how "Try again" works.
+      if (published.length || siteState()?.state === 'failed') requestDeploy();
       if (failed.length) return json({ error: `Some changes couldn’t be published. ${failed.join(' · ')}`, failed, published }, 400);
       return json({ ok: true, published });
     }

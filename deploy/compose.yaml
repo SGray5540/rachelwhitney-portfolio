@@ -1,0 +1,145 @@
+# Rachel's editor and CMS on the nucbox.
+#
+#   Postgres ── CMS ──┬── editor ── (Publish) ──► Cloudflare: rachelannwhitney.com
+#                     └──────────── Caddy ◄── HTTPS from your tailnet only
+#                                    edit.rachelannwhitney.com → editor
+#                                    cms.rachelannwhitney.com  → CMS admin
+#
+# Run from this folder on the nucbox:
+#   sudo docker compose pull      # fetch the newest images from GHCR
+#   sudo docker compose up -d     # start or update everything
+#   sudo docker compose logs -f editor
+#
+# Two kinds of settings, both outside git:
+#   ./.env                 → non-secret values (copy .env.example); Compose reads it automatically
+#   /srv/rachel/secrets/   → one secret per file, readable only by root and the container that needs it
+
+name: rachel
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: payload
+      POSTGRES_DB: payload
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U payload -d payload']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [backend]
+
+  cms:
+    image: ghcr.io/sgray5540/rachelwhitney-portfolio/cms:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      PAYLOAD_SECRET_FILE: /run/secrets/payload_secret
+      # The address you open the admin at (used for links and login cookies).
+      SERVER_URL: https://cms.${DOMAIN:?Set DOMAIN in .env}
+    secrets: [db_password, payload_secret]
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend]
+
+  editor:
+    image: ghcr.io/sgray5540/rachelwhitney-portfolio/editor:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      # Publish also rebuilds the public site and uploads it to Cloudflare (src/edit/server/deploy.ts).
+      SITE_DEPLOY: '1'
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID in .env}
+      CLOUDFLARE_API_TOKEN_FILE: /run/secrets/cloudflare_deploy_token
+      # Where the edit bar's Settings link opens the CMS admin.
+      CMS_ADMIN_URL: https://cms.${DOMAIN}
+    secrets: [cloudflare_deploy_token]
+    volumes:
+      - site-cache:/app/.cms-cache
+    depends_on: [cms]
+    # backend: to reach the CMS. outbound: to reach Cloudflare when publishing.
+    networks: [backend, outbound]
+
+  caddy:
+    image: ghcr.io/sgray5540/rachelwhitney-portfolio/caddy:${TAG:-latest}
+    restart: unless-stopped
+    ports:
+      # Only on the nucbox's Tailscale address: devices on your tailnet can connect, nothing else can.
+      # (If Tailscale isn't up yet at boot, this fails and Docker retries until it is.)
+      - '${TAILSCALE_IP:?Set TAILSCALE_IP in .env}:443:443'
+    environment:
+      DOMAIN: ${DOMAIN}
+    secrets: [cloudflare_dns_token]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates (renewed automatically)
+      - caddy-config:/config
+    networks: [backend, outbound]
+
+  # One-off: fills a new, empty CMS with the content in this repo (projects, photos, résumé, logos).
+  # Only runs when asked:  sudo docker compose run --rm setup
+  # Safe to repeat: anything already in the CMS is skipped.
+  setup:
+    profiles: [setup]
+    image: node:24-alpine
+    environment:
+      DB_HOST: db
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      PAYLOAD_SECRET_FILE: /run/secrets/payload_secret
+      MEDIA_DIR: /app/media
+    secrets: [db_password, payload_secret]
+    volumes:
+      - ../:/repo:ro # this checkout of the repo, read-only (copied into the container before use)
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    # outbound: to download packages. backend: to reach the database.
+    networks: [backend, outbound]
+    # Copy the parts of the repo the import reads (never a local .env file), install packages, import (in production mode, so
+    # the database is only changed through the CMS's migrations), then hand the imported photos to
+    # the CMS's user (uid 1001).
+    command: >-
+      sh -c "mkdir -p /work
+      && tar -C /repo --exclude=node_modules --exclude=.next --exclude='.env*' --exclude=media -cf - cms site brand | tar -C /work -xf -
+      && cd /work/cms
+      && npm ci --no-audit --no-fund
+      && NODE_ENV=production npm run import:site
+      && chown -R 1001:1001 /app/media"
+
+secrets:
+  db_password:
+    file: /srv/rachel/secrets/db_password
+  payload_secret:
+    file: /srv/rachel/secrets/payload_secret
+  cloudflare_deploy_token:
+    file: /srv/rachel/secrets/cloudflare_deploy_token
+  cloudflare_dns_token:
+    file: /srv/rachel/secrets/cloudflare_dns_token
+
+networks:
+  # No internet access at all: Postgres and the CMS can only talk to the other containers.
+  backend:
+    internal: true
+  outbound: {}
+
+# Named explicitly so backup commands can refer to them.
+volumes:
+  db:
+    name: rachel_db
+  media:
+    name: rachel_media
+  site-cache:
+    name: rachel_site_cache
+  caddy-data:
+    name: rachel_caddy_data
+  caddy-config:
+    name: rachel_caddy_config
