@@ -237,6 +237,8 @@ export type Work = {
     strip: Img;
     stripAlt: string;
     cardFocus: string;
+    /** The strip's focal point as a CSS object-position (CMS only; local files use the CSS default). */
+    focus?: string;
     feature?: Img;
     featureAlt?: string;
     award?: string;
@@ -296,6 +298,7 @@ async function liveWork(): Promise<Work[]> {
         strip: remote(p.strip!),
         stripAlt: p.strip!.alt,
         cardFocus: `${p.strip!.focalX ?? 50}% ${p.strip!.focalY ?? 35}%`,
+        focus: `${p.strip!.focalX ?? 50}% ${p.strip!.focalY ?? 50}%`,
         feature: p.feature ? remote(p.feature) : undefined,
         featureAlt: p.feature?.alt,
         award: p.award ?? undefined,

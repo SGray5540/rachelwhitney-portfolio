@@ -93,6 +93,7 @@ export function cmsWorkLoader(): Loader {
           stripAlt: p.strip.alt,
           // The focal point Rachel clicks in the CMS becomes the card crop.
           cardFocus: `${p.strip.focalX ?? 50}% ${p.strip.focalY ?? 35}%`,
+          focus: `${p.strip.focalX ?? 50}% ${p.strip.focalY ?? 50}%`,
           feature: p.feature ? await download(p.feature) : undefined,
           featureAlt: p.feature?.alt,
           award: p.award ?? undefined,
