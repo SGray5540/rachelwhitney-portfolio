@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { editable } from '../edit/mode';
+import { editable, editablePhoto } from '../edit/mode';
 import type { Work } from '../lib/content';
 
 interface Props {
@@ -26,6 +26,7 @@ const num = String(number).padStart(2, '0');
       widths={[400, 700, 1000]}
       sizes={wide ? '(min-width: 48rem) 55vw, 92vw' : '(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 92vw'}
       loading={eager ? 'eager' : 'lazy'}
+      {...editablePhoto(entry.doc, 'strip', true)}
     />
     <span class="view" aria-hidden="true">View project <span class="arrow">→</span></span>
   </div>

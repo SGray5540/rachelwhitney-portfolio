@@ -33,6 +33,8 @@ const work = defineCollection({
       stripAlt: z.string(),
       /** Which part of the strip image the home-page card shows, as a CSS object-position. */
       cardFocus: z.string().default('center 35%'),
+      /** The strip's focal point from the CMS, used on the project page (unset for local files). */
+      focus: z.string().optional(),
       /** Optional smaller image at the top of the text column. */
       feature: image().optional(),
       featureAlt: z.string().optional(),

@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { editable } from '../edit/mode';
+import { editable, editablePhoto } from '../edit/mode';
 import { getAbout, getSettings } from '../lib/content';
 import aboutStrip from '../assets/work/about-strip.jpg';
 
@@ -21,6 +21,7 @@ const image = about.image
         widths={[600, 900, 1100]}
         sizes="(min-width: 56rem) 42vw, 100vw"
         loading="eager"
+        {...editablePhoto(about.doc, 'image')}
       />
     </figure>
 

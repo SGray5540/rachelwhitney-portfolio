@@ -92,3 +92,24 @@ export async function cmsSend<T>(method: 'POST' | 'PATCH', path: string, body: u
   if (!response.ok) throw new Error(payloadError(json) || `The CMS answered ${response.status} for ${url}`);
   return json as T;
 }
+
+/**
+ * Upload a file to the CMS (edit mode only): POST multipart form data, return the JSON answer.
+ * Payload reads the file from `file` and the other fields from `_payload` (a JSON string).
+ */
+export async function cmsUpload<T>(path: string, file: File, data: Record<string, unknown>): Promise<T> {
+  if (!cmsUrl) throw new Error(`cmsUpload('${path}') was called, but CMS_URL isn't set`);
+  const url = `${cmsUrl}${path}`;
+  const form = new FormData();
+  form.append('file', file, file.name);
+  form.append('_payload', JSON.stringify(data));
+  // No Content-Type header: fetch writes the multipart one itself, with its boundary.
+  const response = await fetch(url, { method: 'POST', headers: headers(), body: form, signal: AbortSignal.timeout(120_000) }).catch(
+    (err: Error) => {
+      throw new Error(`Couldn't reach the CMS at ${url}: ${err.message}`);
+    },
+  );
+  const json = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payloadError(json) || `The CMS answered ${response.status} for ${url}`);
+  return json as T;
+}

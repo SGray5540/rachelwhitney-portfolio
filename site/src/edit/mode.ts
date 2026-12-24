@@ -30,3 +30,16 @@ export function editable(doc: string | undefined, path: string, kind: EditKind =
   if (!EDIT || !doc) return {};
   return { 'data-edit': `${doc}|${path}`, ...(kind !== 'text' && { 'data-edit-kind': kind }) };
 }
+
+/**
+ * Attributes that make a photo replaceable in edit mode, and nothing otherwise.
+ *
+ *   <Image {...img} {...editablePhoto(entry.doc, 'strip', true)} />
+ *
+ * `path` is the photo field inside the document ("strip", "gallery.2.image", "image").
+ * `crop` marks photos the page shows cropped, whose focal point decides what stays in view.
+ */
+export function editablePhoto(doc: string | undefined, path: string, crop = false): Record<string, string> {
+  if (!EDIT || !doc) return {};
+  return { 'data-edit-photo': `${doc}|${path}`, ...(crop && { 'data-edit-photo-crop': '' }) };
+}

@@ -5,6 +5,7 @@
 import { defineMiddleware } from 'astro:middleware';
 
 import { cmsGet } from '../lib/cms';
+import { editChrome } from './chrome';
 import { requestContext, SESSION_COOKIE } from './request';
 
 const OPEN = [/^\/login\/?$/, /^\/edit-api\/login$/, /^\/_astro\//, /^\/@/, /^\/node_modules\//, /^\/src\//, /\.(css|js|woff2?|svg|png|ico|txt|webmanifest)$/];
@@ -42,7 +43,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const response = await next();
     const type = response.headers.get('content-type') ?? '';
     if (!type.includes('text/html')) return response;
-    const html = await response.text();
+    let html = await response.text();
+    // Every site page gets the edit bar and photo dialog (not the login page: it's not logged in).
+    if (!isOpen && html.includes('</body>')) {
+      const at = html.lastIndexOf('</body>');
+      html = html.slice(0, at) + editChrome() + html.slice(at);
+    }
     const headers = new Headers(response.headers);
     // Never let a browser or proxy keep a copy of a page with unpublished drafts on it.
     headers.set('cache-control', 'no-store');

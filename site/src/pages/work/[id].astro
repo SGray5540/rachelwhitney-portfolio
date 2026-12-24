@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Edit from '../../edit/Edit.astro';
-import { editable } from '../../edit/mode';
+import { editable, editablePhoto } from '../../edit/mode';
 import { getWork, imgUrl, type Work } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -49,6 +49,8 @@ const credits = [
           sizes="(min-width: 56rem) 42vw, 100vw"
           loading="eager"
           fetchpriority="high"
+          style={d.focus ? `object-position: ${d.focus}` : undefined}
+          {...editablePhoto(doc, 'strip', true)}
         />
       </figure>
 
@@ -67,7 +69,7 @@ const credits = [
 
         {d.feature && (
           <figure class="feature">
-            <Image {...d.feature} alt={d.featureAlt ?? ''} widths={[500, 800, 1100]} sizes="(min-width: 56rem) 40vw, 90vw" />
+            <Image {...d.feature} alt={d.featureAlt ?? ''} widths={[500, 800, 1100]} sizes="(min-width: 56rem) 40vw, 90vw" {...editablePhoto(doc, 'feature')} />
           </figure>
         )}
 
@@ -132,6 +134,7 @@ const credits = [
                 alt={g.alt}
                 widths={g.span === 'half' ? [500, 800, 1100] : [800, 1400, 2000]}
                 sizes={g.span === 'half' ? '(min-width: 48rem) 45vw, 94vw' : '(min-width: 80rem) 72rem, 94vw'}
+                {...editablePhoto(doc, `gallery.${i}.image`)}
               />
             </a>
             {g.caption && <figcaption {...editable(doc, `gallery.${i}.caption`)}>{g.caption}</figcaption>}

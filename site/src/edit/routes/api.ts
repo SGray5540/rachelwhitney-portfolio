@@ -7,12 +7,19 @@
  *   GET  /edit-api/status                               → what has unpublished changes
  *   POST /edit-api/publish                              → publishes all of it
  *
+ *   GET  /edit-api/photo?doc=…&path=…                   → a photo's details, for the photo dialog
+ *   POST /edit-api/photo     (form: doc, path, file, alt, focalX, focalY)
+ *                                                       → uploads a new photo, puts it in the draft
+ *   POST /edit-api/photo-details { doc, path, alt, focalX, focalY }
+ *                                                       → changes a photo's description or crop
+ *
  * The browser only ever talks to the edit site; the edit site talks to the CMS with the
  * editor's token. The token lives in an HttpOnly cookie, so page scripts can't read it.
  */
 import type { APIRoute } from 'astro';
+import { getImage } from 'astro:assets';
 
-import { cmsGet, cmsSend, cmsUrl } from '../../lib/cms';
+import { cmsFileUrl, cmsGet, cmsSend, cmsUpload, cmsUrl } from '../../lib/cms';
 import { SESSION_COOKIE } from '../request';
 
 export const prerender = false;
@@ -117,13 +124,137 @@ async function unpublished(): Promise<Pending[]> {
   return pending;
 }
 
-export const GET: APIRoute = async ({ params }) => {
-  if (params.action !== 'status') return json({ error: 'Not found' }, 404);
-  const pending = await unpublished();
-  return json({ count: pending.length, items: pending.map((p) => p.label) });
+// ─── Photos ────────────────────────────────────────────────────────────────────────────────
+
+/** The photo fields edit mode may change, per kind of document. Anything else is refused. */
+const PHOTO_PATHS: Record<string, RegExp> = {
+  project: /^(strip|feature|gallery\.\d+\.image)$/,
+  'about-page': /^image$/,
+};
+const photoPathAllowed = (doc: Doc, path: string) =>
+  (PHOTO_PATHS[doc.kind === 'project' ? 'project' : doc.slug]?.test(path)) ?? false;
+
+/** Uploads she can send: what the editor's script produces after shrinking a photo. */
+const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
+
+type CmsMedia = { id: number; url: string; alt?: string; width?: number; height?: number; focalX?: number; focalY?: number };
+
+/** Reads a value deep inside a CMS document, or undefined if the path doesn't exist. */
+function getIn(root: unknown, segments: Segment[]): unknown {
+  let node = root;
+  for (const s of segments) {
+    if (node == null || typeof node !== 'object') return undefined;
+    node = (node as Record<string | number, unknown>)[s];
+  }
+  return node;
+}
+
+/** The media document currently at a photo field in the latest draft. */
+async function photoAt(doc: Doc, segments: Segment[]): Promise<CmsMedia | null> {
+  const current = await cmsGet<Record<string, unknown>>(`${docUrl(doc)}?depth=1&draft=true`);
+  const media = getIn(current, segments);
+  return media && typeof media === 'object' && 'url' in media ? (media as CmsMedia) : null;
+}
+
+const clampPercent = (v: unknown, fallback: number) => {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n * 10) / 10)) : fallback;
+};
+
+/**
+ * What the page needs to show a photo without reloading: resized versions served by this
+ * edit site (the browser never talks to the CMS directly), plus its description and crop.
+ */
+async function photoForPage(m: CmsMedia) {
+  const width = m.width ?? 1600;
+  const height = m.height ?? 1200;
+  const img = await getImage({ src: cmsFileUrl(m.url), width, height, widths: [600, 1000, 1600, 2200].filter((w) => w < width).concat(width) });
+  const focalX = m.focalX ?? 50;
+  const focalY = m.focalY ?? 50;
+  return { src: img.src, srcset: img.srcSet.attribute, width, height, alt: m.alt ?? '', focalX, focalY, focus: `${focalX}% ${focalY}%` };
+}
+
+/** Checks the doc and path of a photo request. */
+function parsePhotoTarget(docValue: unknown, pathValue: unknown) {
+  const doc = parseDoc(docValue);
+  const path = parsePath(pathValue);
+  if (!doc || !path || path.line !== undefined || !photoPathAllowed(doc, String(pathValue))) return null;
+  return { doc, segments: path.segments };
+}
+
+/** A new photo: upload it to the CMS's Media library, then point the field at it in the draft. */
+async function uploadPhoto(request: Request): Promise<Response> {
+  const form = await request.formData().catch(() => null);
+  if (!form) return json({ error: 'That upload didn’t arrive. Try again.' }, 400);
+  const target = parsePhotoTarget(form.get('doc'), form.get('path'));
+  if (!target) return json({ error: 'That photo can’t be changed here.' }, 400);
+
+  const file = form.get('file');
+  if (!(file instanceof File) || file.size === 0) return json({ error: 'Choose a photo first.' }, 400);
+  if (!PHOTO_TYPES.has(file.type)) return json({ error: 'That kind of file can’t be used. Choose a JPEG or PNG photo.' }, 400);
+  if (file.size > MAX_PHOTO_BYTES) return json({ error: 'That photo is too large (25 MB at most).' }, 400);
+
+  const alt = String(form.get('alt') ?? '').replace(/\s+/g, ' ').trim();
+  if (!alt) return json({ error: 'Add a short description of the photo first.' }, 400);
+  if (alt.length > 300) return json({ error: 'Keep the description under 300 characters.' }, 400);
+
+  // A plain file name: the CMS stores the file under it (and adds a number if it's taken).
+  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+  const base =
+    file.name
+      .replace(/\.[^.]*$/, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'photo';
+  const named = new File([await file.arrayBuffer()], `${base}.${ext}`, { type: file.type });
+
+  try {
+    // Check the spot still exists (the page could be out of date) before uploading anything.
+    const current = await cmsGet<Record<string, unknown>>(`${docUrl(target.doc)}?depth=0&draft=true`);
+    const parent = getIn(current, target.segments.slice(0, -1));
+    if (!parent || typeof parent !== 'object') {
+      return json({ error: 'That part of the page no longer exists. Reload the page and try again.' }, 400);
+    }
+
+    const { doc: media } = await cmsUpload<{ doc: CmsMedia }>('/api/media?depth=0', named, {
+      alt,
+      focalX: clampPercent(form.get('focalX'), 50),
+      focalY: clampPercent(form.get('focalY'), 50),
+    });
+
+    // Same as saving text: change one field of the latest draft. The old photo stays in the
+    // library, because the published site may still use it until she publishes.
+    const [field, ...rest] = target.segments as [string, ...Segment[]];
+    const updated = setIn(current[field], rest, () => media.id);
+    await write(target.doc, '&draft=true', { [field]: updated });
+
+    return json({ ok: true, photo: await photoForPage(media) });
+  } catch (err) {
+    return json({ error: (err as Error).message }, 400);
+  }
+}
+
+export const GET: APIRoute = async ({ params, url }) => {
+  if (params.action === 'status') {
+    const pending = await unpublished();
+    return json({ count: pending.length, items: pending.map((p) => p.label) });
+  }
+  if (params.action === 'photo') {
+    const target = parsePhotoTarget(url.searchParams.get('doc'), url.searchParams.get('path'));
+    if (!target) return json({ error: 'That photo can’t be changed here.' }, 400);
+    const media = await photoAt(target.doc, target.segments);
+    // No photo there yet (the About page before one is chosen): the dialog offers to add one.
+    return json({ photo: media ? await photoForPage(media) : null });
+  }
+  return json({ error: 'Not found' }, 404);
 };
 
 export const POST: APIRoute = async ({ params, request, cookies, url }) => {
+  // Photo uploads are form data, not JSON, so they're read separately.
+  if (params.action === 'photo') return uploadPhoto(request);
+
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
 
   switch (params.action) {
@@ -176,6 +307,28 @@ export const POST: APIRoute = async ({ params, request, cookies, url }) => {
         );
         await write(doc, '&draft=true', { [field]: updated });
         return json({ ok: true });
+      } catch (err) {
+        return json({ error: (err as Error).message }, 400);
+      }
+    }
+
+    case 'photo-details': {
+      const target = parsePhotoTarget(body.doc, body.path);
+      if (!target) return json({ error: 'That photo can’t be changed here.' }, 400);
+      const alt = typeof body.alt === 'string' ? body.alt.replace(/\s+/g, ' ').trim() : undefined;
+      if (alt !== undefined && !alt) return json({ error: 'The description can’t be empty.' }, 400);
+      if (alt && alt.length > 300) return json({ error: 'Keep the description under 300 characters.' }, 400);
+      try {
+        const media = await photoAt(target.doc, target.segments);
+        if (!media) return json({ error: 'There’s no photo there yet. Choose one first.' }, 400);
+        // The description and crop belong to the photo itself in the Media library, so they
+        // change right away rather than as part of the page's draft.
+        const { doc: updated } = await cmsSend<{ doc: CmsMedia }>('PATCH', `/api/media/${media.id}?depth=0`, {
+          ...(alt !== undefined && { alt }),
+          ...(body.focalX !== undefined && { focalX: clampPercent(body.focalX, media.focalX ?? 50) }),
+          ...(body.focalY !== undefined && { focalY: clampPercent(body.focalY, media.focalY ?? 50) }),
+        });
+        return json({ ok: true, photo: await photoForPage(updated) });
       } catch (err) {
         return json({ error: (err as Error).message }, 400);
       }

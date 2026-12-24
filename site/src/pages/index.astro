@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Edit from '../edit/Edit.astro';
 import WorkCard from '../components/WorkCard.astro';
-import { editable } from '../edit/mode';
+import { editable, editablePhoto } from '../edit/mode';
 import { getHome, getSettings, getWork } from '../lib/content';
 
 const work = await getWork();
@@ -91,6 +91,7 @@ const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
                 loading={i === 0 ? 'eager' : 'lazy'}
                 fetchpriority={i === 0 ? 'high' : undefined}
                 style={`object-position: ${entry.data.cardFocus}`}
+                {...editablePhoto(entry.doc, 'strip', true)}
               />
               <figcaption>
                 <a href={`/work/${entry.id}/`} tabindex={i === 0 ? undefined : -1}>
@@ -409,10 +410,14 @@ const year = (term?: string) => term?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? '';
     margin: 0;
     opacity: 0;
     transition: opacity 900ms ease;
+    /* Hidden slides are see-through but still stacked on top of each other: keep them from
+       catching clicks meant for the visible one (its caption link, say). */
+    pointer-events: none;
   }
 
   .slide.active {
     opacity: 1;
+    pointer-events: auto;
   }
 
   .slide :global(img) {
