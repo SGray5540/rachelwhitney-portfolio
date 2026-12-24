@@ -27,7 +27,10 @@ RUN EDIT_MODE=1 node_modules/.bin/astro build
 # ── 2. Runtime ──────────────────────────────────────────────────────────────
 FROM base AS runner
 WORKDIR /app
+# EDIT_MODE=1 at runtime too: the pages check it while rendering, to add the click-to-edit
+# markers. (Publish's public builds start from a clean environment without it; see deploy.ts.)
 ENV NODE_ENV=production \
+    EDIT_MODE=1 \
     HOST=0.0.0.0 \
     PORT=4321 \
     CMS_URL=http://cms:3000 \
